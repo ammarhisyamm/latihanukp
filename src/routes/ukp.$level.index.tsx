@@ -153,8 +153,8 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
           to="/ukp/$level/tryout"
           level={level}
           icon={<Trophy className="size-5" />}
-          title="Tryout 3 paket bertingkat"
-          text="Mudah, sedang, sulit. 100 soal per paket, berwaktu, tandai ragu-ragu, skor dan pembahasan."
+          title="Tryout 4 paket"
+          text="Mudah, sedang, sulit, dan mirip ujian. 100 soal per paket, berwaktu, tandai ragu-ragu, skor dan pembahasan."
         />
       </section>
 

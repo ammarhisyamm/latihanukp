@@ -40,7 +40,7 @@ const content: TopicContent = {
       bookletItem: { a: "2", b: "2" },
       points: [
         "Pengusaha yang menyerahkan BKP/JKP wajib dikukuhkan sebagai PKP, kecuali pengusaha kecil dengan peredaran bruto paling banyak Rp4,8 miliar setahun.",
-        "Bila peredaran bruto melampaui Rp4,8 miliar, pengusaha wajib melaporkan usaha untuk dikukuhkan paling lambat akhir bulan berikutnya setelah bulan terlampauinya batas.",
+        "Bila peredaran bruto melampaui Rp4,8 miliar, pengusaha wajib melaporkan usaha untuk dikukuhkan paling lambat akhir tahun buku saat batas itu terlampaui (PMK 81/2024), dan memungut PPN sejak masa pajak berikutnya setelah dikukuhkan.",
         "Pengusaha kecil boleh memilih dikukuhkan sebagai PKP (Pasal 3A ayat (2)); setelah dikukuhkan, seluruh kewajiban PKP berlaku.",
         "Kewajiban PKP: memungut PPN/PPnBM, membuat Faktur Pajak, menyetor PPN kurang bayar, dan melaporkan SPT Masa PPN setiap masa melalui Coretax (PMK 81/2024).",
         "Pasal 9 ayat (9a): Pajak Masukan atas perolehan sebelum pengukuhan (mis. dikukuhkan secara jabatan) dapat dikreditkan dengan pedoman 80% dari Pajak Keluaran yang seharusnya dipungut.",
@@ -50,7 +50,7 @@ const content: TopicContent = {
         head: ["Hal", "Ketentuan"],
         rows: [
           ["Batas pengusaha kecil", "Peredaran bruto ≤ Rp4,8 miliar setahun"],
-          ["Lapor untuk dikukuhkan", "Akhir bulan berikutnya setelah batas terlampaui"],
+          ["Lapor untuk dikukuhkan", "Akhir tahun buku saat batas terlampaui (PMK 81/2024)"],
           ["Kredit PM sebelum pengukuhan", "80% × Pajak Keluaran (Pasal 9 ayat (9a))"],
         ],
       },
@@ -91,7 +91,7 @@ const content: TopicContent = {
         "PPN KMS memakai besaran tertentu 20% × 11/12 × tarif 12% = 2,2% dari biaya membangun tiap masa, tidak termasuk harga perolehan tanah (PMK 11/2025, mengubah Pasal 324 PMK 81/2024).",
         "PPN KMS terutang dan disetor per masa sesuai pengeluaran pada masa tersebut, oleh pihak yang membangun.",
         "Pasal 16D: penyerahan aktiva yang semula tidak untuk diperjualbelikan terutang PPN sepanjang Pajak Masukan saat perolehannya dapat dikreditkan.",
-        "Aktiva yang Pajak Masukannya dahulu tidak dapat dikreditkan (mis. sedan direksi) tidak terutang PPN saat dijual.",
+        "Aktiva yang Pajak Masukannya dahulu tidak dapat dikreditkan karena tidak berhubungan langsung dengan kegiatan usaha (mis. vila untuk keluarga direksi) tidak terutang PPN saat dijual.",
       ],
       table: {
         head: ["Unsur KMS", "Ketentuan"],
@@ -191,7 +191,7 @@ const content: TopicContent = {
       points: [
         "Pajak Masukan dapat dikreditkan pada masa yang sama atau paling lama 3 masa setelah berakhirnya masa saat faktur dibuat, sepanjang belum dibebankan sebagai biaya atau ditambahkan ke harga perolehan.",
         "Jendela 3 masa boleh melintasi tahun takwim; faktur Masa November dapat dikreditkan paling lambat Masa Februari tahun berikutnya.",
-        "Pasal 9 ayat (8) antara lain melarang kredit atas perolehan yang tidak berhubungan langsung dengan kegiatan usaha, serta sedan dan station wagon kecuali barang dagangan atau disewakan.",
+        "Pasal 9 ayat (8) melarang kredit atas perolehan yang tidak berhubungan langsung dengan kegiatan usaha; larangan khusus sedan dan station wagon (huruf c lama) sudah dihapus UU HPP, sehingga mobil yang dipakai untuk usaha dapat dikreditkan.",
         "Faktur yang tidak memenuhi keterangan Pasal 13 ayat (5) tidak dapat dikreditkan.",
         "Pajak Masukan khusus penyerahan dibebaskan tidak dapat dikreditkan; Pajak Masukan bersama dikreditkan sebanding penyerahan terutang terhadap total penyerahan.",
         "PIB untuk impor dan bukti setor PPN pemanfaatan jasa luar negeri adalah dokumen yang dipersamakan dengan Faktur Pajak.",
@@ -589,7 +589,7 @@ const content: TopicContent = {
       section: "kms-aktiva",
       kind: "kasus",
       prompt:
-        "PKP pabrik menjual sedan bekas kendaraan direksi. Saat dibeli, Pajak Masukannya tidak dapat dikreditkan. Bagaimana PPN atas penjualan sedan itu?",
+        "PKP pabrik menjual sedan yang sejak dibeli hanya dipakai untuk keperluan pribadi keluarga direktur, sehingga Pajak Masukannya tidak dapat dikreditkan. Bagaimana PPN atas penjualan sedan itu?",
       options: [
         "Terutang 12% × harga jual karena sedan barang mewah",
         "Tidak terutang karena Pajak Masukan perolehannya tidak dapat dikreditkan",
@@ -598,7 +598,7 @@ const content: TopicContent = {
       ],
       answer: 1,
       explanation:
-        "Pasal 16D hanya mengenakan PPN atas aktiva yang Pajak Masukan perolehannya dapat dikreditkan. Sedan direksi termasuk Pasal 9 ayat (8), sehingga penjualannya tidak terutang.",
+        "Pasal 16D mengecualikan aktiva yang Pajak Masukan perolehannya tidak dapat dikreditkan karena tidak berhubungan langsung dengan kegiatan usaha (Pasal 9 ayat (8) huruf b). Sedan untuk keperluan pribadi termasuk di sini, sehingga penjualannya tidak terutang.",
       legal: "UU PPN Pasal 9 ayat (8) dan 16D",
     },
     // dpp-tarif
@@ -884,11 +884,11 @@ const content: TopicContent = {
         "Bahan baku produksi",
         "Mesin produksi",
         "Jasa iklan produk",
-        "Sedan untuk kendaraan direksi",
+        "Mobil untuk liburan pribadi keluarga pemegang saham",
       ],
       answer: 3,
       explanation:
-        "Pasal 9 ayat (8) melarang kredit atas sedan dan station wagon kecuali barang dagangan atau disewakan. Tiga perolehan lain berhubungan langsung dengan kegiatan usaha.",
+        "Pasal 9 ayat (8) huruf b melarang kredit atas perolehan yang tidak berhubungan langsung dengan kegiatan usaha. Larangan khusus sedan/station wagon sudah dihapus UU HPP, jadi yang menentukan adalah hubungannya dengan usaha.",
       legal: "UU PPN Pasal 9 ayat (8)",
     },
     {

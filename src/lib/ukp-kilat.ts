@@ -492,4 +492,10 @@ export const kilatCorrections: readonly KilatCorrection[] = [
     fact: "Sejak UU HPP biaya natura boleh dibiayakan pemberi kerja (3M). Batas PMK 66/2023 hanya menentukan objek PPh 21 penerima.",
     legal: "UU PPh Pasal 6 dan 9; PMK 66/2023",
   },
+  {
+    topic: "ppn",
+    claim: "Pajak Masukan atas sedan dan station wagon tidak dapat dikreditkan kecuali barang dagangan atau disewakan.",
+    fact: "Larangan khusus itu (Pasal 9 ayat (8) huruf c lama) sudah dihapus UU HPP. PM kendaraan dapat dikreditkan bila berhubungan langsung dengan kegiatan usaha; yang tidak dapat dikreditkan hanya perolehan yang tidak berhubungan dengan usaha (huruf b).",
+    legal: "UU PPN Pasal 9 ayat (8) s.t.d.t.d. UU HPP",
+  },
 ];

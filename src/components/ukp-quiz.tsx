@@ -38,7 +38,11 @@ const kindLabel: Record<QuestionKind, string> = {
   kasus: "Kasus",
 };
 const passingGrade = 60;
-const secondsPerQuestion = 120;
+const defaultSecondsPerQuestion = 120;
+
+function perQuestionLabel(seconds: number) {
+  return `${(seconds / 60).toLocaleString("id-ID", { maximumFractionDigits: 2 })} menit`;
+}
 
 type SectionOption = { id: string; title: string };
 
@@ -55,6 +59,8 @@ export type UkpQuizProps = {
   initialSection?: string | undefined;
   /** Jumlah soal awal, mis. 100 untuk paket tryout. */
   initialSize?: number | undefined;
+  /** Waktu simulasi per soal dalam detik; UKP B memakai 108 (180 menit per 100 soal). */
+  secondsPerQuestion?: number | undefined;
   back: ReactNode;
 };
 
@@ -159,6 +165,7 @@ function Setup({
   initialMode = "latihan",
   initialSection = "",
   initialSize,
+  secondsPerQuestion = defaultSecondsPerQuestion,
   review,
   onStart,
 }: UkpQuizProps & {
@@ -214,7 +221,7 @@ function Setup({
       id: "simulasi",
       icon: <GraduationCap aria-hidden="true" />,
       label: "Simulasi ujian",
-      text: `Waktu berjalan ${secondsPerQuestion / 60} menit per soal. Pembahasan muncul setelah selesai. Batas lulus ${passingGrade}.`,
+      text: `Waktu berjalan ${perQuestionLabel(secondsPerQuestion)} per soal. Pembahasan muncul setelah selesai. Batas lulus ${passingGrade}.`,
     },
     {
       id: "ulang",
