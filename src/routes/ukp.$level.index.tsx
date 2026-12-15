@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Search,
   Shuffle,
+  Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -138,6 +139,31 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
           text="Pola hitungan dengan angka acak tiap sesi."
         />
       </section>
+
+      <Link
+        to="/ukp/$level/kilat"
+        params={{ level }}
+        className="group flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--orange-ink)]/30 bg-[var(--brand-orange-soft)] p-4 transition-colors hover:border-[var(--orange-ink)]/60 sm:p-5"
+      >
+        <span className="flex min-w-0 items-start gap-3">
+          <span
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-orange)] text-white"
+            aria-hidden="true"
+          >
+            <Zap className="size-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-semibold">Rangkuman kilat + paket soal</span>
+            <span className="block text-sm leading-relaxed text-muted-foreground">
+              Ringkasan satu halaman (alur sengketa, TER, natura, tarif potput
+              {level === "b" ? ", Pasal 31E" : ""}) beserta koreksi infografis yang beredar.
+            </span>
+          </span>
+        </span>
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--orange-ink)]">
+          Buka <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+        </span>
+      </Link>
 
       <section aria-labelledby="ukp-topic-list" className="overflow-hidden rounded-xl border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4 sm:p-5">

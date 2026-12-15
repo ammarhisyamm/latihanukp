@@ -2,6 +2,7 @@ import type { UkpTopic } from "../ukp";
 import type { TopicContent } from "./types";
 import akuntansi from "./akuntansi-perpajakan";
 import beaMeterai from "./bea-meterai";
+import { kilatQuestions } from "./kilat";
 import kup from "./kup";
 import pbb from "./pbb-p5l";
 import badan from "./pph-badan";
@@ -9,7 +10,7 @@ import orangPribadi from "./pph-orang-pribadi";
 import potongPungut from "./pph-potong-pungut";
 import ppn from "./ppn";
 
-export const topicContent: Record<UkpTopic, TopicContent> = {
+const base: Record<UkpTopic, TopicContent> = {
   "bea-meterai": beaMeterai,
   kup,
   "pph-orang-pribadi": orangPribadi,
@@ -20,4 +21,13 @@ export const topicContent: Record<UkpTopic, TopicContent> = {
   "pph-badan": badan,
 };
 
+/** Bank per topik, ditambah paket soal Rangkuman kilat di akhir tiap topik. */
+export const topicContent = Object.fromEntries(
+  Object.entries(base).map(([slug, content]) => [
+    slug,
+    { ...content, questions: [...content.questions, ...(kilatQuestions[slug as UkpTopic] ?? [])] },
+  ]),
+) as unknown as Record<UkpTopic, TopicContent>;
+
+export { KILAT_PREFIX, kilatQuestions } from "./kilat";
 export type { BankItem, Flashcard, SummarySection, TopicContent } from "./types";

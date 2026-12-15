@@ -115,6 +115,8 @@ const content: TopicContent = {
         "Fasilitas olahraga dikecualikan sampai Rp1,5 juta per pegawai per tahun, kecuali golf, pacuan kuda, perahu motor, terbang layang, dan olahraga otomotif.",
         "Tempat tinggal komunal (mes, asrama) dikecualikan; tempat tinggal individual dibatasi Rp2 juta per pegawai per bulan.",
         "Peralatan dan fasilitas kerja seperti laptop, ponsel, pulsa, dan internet yang menunjang pekerjaan dikecualikan.",
+        "Fasilitas kendaraan dikecualikan bila penerimanya bukan pemegang saham pemberi kerja dan rata-rata penghasilan bruto dari pemberi kerja itu paling banyak Rp100 juta per bulan dalam 12 bulan terakhir; kedua syarat harus terpenuhi.",
+        "Pelayanan kesehatan untuk kecelakaan kerja, penyakit akibat kerja, kedaruratan, dan pengobatan lanjutannya dikecualikan tanpa batas nilai.",
         "Bila nilai melewati batas, hanya selisih di atas batas yang menjadi objek."
       ],
       "table": {

@@ -15,6 +15,7 @@ import { Route as UkpRujukanRouteImport } from './routes/ukp.rujukan'
 import { Route as UkpLevelIndexRouteImport } from './routes/ukp.$level.index'
 import { Route as UkpLevelTopicRouteImport } from './routes/ukp.$level.$topic'
 import { Route as UkpLevelCampuranRouteImport } from './routes/ukp.$level.campuran'
+import { Route as UkpLevelKilatRouteImport } from './routes/ukp.$level.kilat'
 import { Route as UkpLevelTopicMateriRouteImport } from './routes/ukp.$level.$topic_.materi'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +48,11 @@ const UkpLevelCampuranRoute = UkpLevelCampuranRouteImport.update({
   path: '/ukp/$level/campuran',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UkpLevelKilatRoute = UkpLevelKilatRouteImport.update({
+  id: '/ukp/$level/kilat',
+  path: '/ukp/$level/kilat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UkpLevelTopicMateriRoute = UkpLevelTopicMateriRouteImport.update({
   id: '/ukp/$level/$topic_/materi',
   path: '/ukp/$level/$topic/materi',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/ukp/': typeof UkpIndexRoute
   '/ukp/$level/$topic': typeof UkpLevelTopicRoute
   '/ukp/$level/campuran': typeof UkpLevelCampuranRoute
+  '/ukp/$level/kilat': typeof UkpLevelKilatRoute
   '/ukp/$level/': typeof UkpLevelIndexRoute
   '/ukp/$level/$topic/materi': typeof UkpLevelTopicMateriRoute
 }
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/ukp': typeof UkpIndexRoute
   '/ukp/$level/$topic': typeof UkpLevelTopicRoute
   '/ukp/$level/campuran': typeof UkpLevelCampuranRoute
+  '/ukp/$level/kilat': typeof UkpLevelKilatRoute
   '/ukp/$level': typeof UkpLevelIndexRoute
   '/ukp/$level/$topic/materi': typeof UkpLevelTopicMateriRoute
 }
@@ -78,6 +86,7 @@ export interface FileRoutesById {
   '/ukp/': typeof UkpIndexRoute
   '/ukp/$level/$topic': typeof UkpLevelTopicRoute
   '/ukp/$level/campuran': typeof UkpLevelCampuranRoute
+  '/ukp/$level/kilat': typeof UkpLevelKilatRoute
   '/ukp/$level/': typeof UkpLevelIndexRoute
   '/ukp/$level/$topic_/materi': typeof UkpLevelTopicMateriRoute
 }
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/ukp/'
     | '/ukp/$level/$topic'
     | '/ukp/$level/campuran'
+    | '/ukp/$level/kilat'
     | '/ukp/$level/'
     | '/ukp/$level/$topic/materi'
   fileRoutesByTo: FileRoutesByTo
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/ukp'
     | '/ukp/$level/$topic'
     | '/ukp/$level/campuran'
+    | '/ukp/$level/kilat'
     | '/ukp/$level'
     | '/ukp/$level/$topic/materi'
   id:
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/ukp/'
     | '/ukp/$level/$topic'
     | '/ukp/$level/campuran'
+    | '/ukp/$level/kilat'
     | '/ukp/$level/'
     | '/ukp/$level/$topic_/materi'
   fileRoutesById: FileRoutesById
@@ -117,6 +129,7 @@ export interface RootRouteChildren {
   UkpIndexRoute: typeof UkpIndexRoute
   UkpLevelTopicRoute: typeof UkpLevelTopicRoute
   UkpLevelCampuranRoute: typeof UkpLevelCampuranRoute
+  UkpLevelKilatRoute: typeof UkpLevelKilatRoute
   UkpLevelIndexRoute: typeof UkpLevelIndexRoute
   UkpLevelTopicMateriRoute: typeof UkpLevelTopicMateriRoute
 }
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UkpLevelCampuranRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ukp/$level/kilat': {
+      id: '/ukp/$level/kilat'
+      path: '/ukp/$level/kilat'
+      fullPath: '/ukp/$level/kilat'
+      preLoaderRoute: typeof UkpLevelKilatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ukp/$level/$topic_/materi': {
       id: '/ukp/$level/$topic_/materi'
       path: '/ukp/$level/$topic/materi'
@@ -181,6 +201,7 @@ const rootRouteChildren: RootRouteChildren = {
   UkpIndexRoute: UkpIndexRoute,
   UkpLevelTopicRoute: UkpLevelTopicRoute,
   UkpLevelCampuranRoute: UkpLevelCampuranRoute,
+  UkpLevelKilatRoute: UkpLevelKilatRoute,
   UkpLevelIndexRoute: UkpLevelIndexRoute,
   UkpLevelTopicMateriRoute: UkpLevelTopicMateriRoute,
 }
