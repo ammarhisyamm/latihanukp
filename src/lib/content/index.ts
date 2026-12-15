@@ -10,6 +10,9 @@ import badan from "./pph-badan";
 import orangPribadi from "./pph-orang-pribadi";
 import potongPungut from "./pph-potong-pungut";
 import ppn from "./ppn";
+import { ujianB1 } from "./ujian-b-1";
+import { ujianB2 } from "./ujian-b-2";
+import { ujianB3 } from "./ujian-b-3";
 
 const base: Record<UkpTopic, TopicContent> = {
   "bea-meterai": beaMeterai,
@@ -22,15 +25,19 @@ const base: Record<UkpTopic, TopicContent> = {
   "pph-badan": badan,
 };
 
-/** Bank per topik, ditambah paket soal Rangkuman kilat di akhir tiap topik. */
+/** Bank per topik, ditambah paket Rangkuman kilat dan kasus mirip ujian UKP B di akhir tiap topik. */
 export const topicContent = Object.fromEntries(
   Object.entries(base).map(([slug, content]) => [
     slug,
     { ...content, questions: [...content.questions, ...(kilatQuestions[slug as UkpTopic] ?? []),
       ...(kilatQuestions2[slug as UkpTopic] ?? []),
+      ...(ujianB1[slug as UkpTopic] ?? []),
+      ...(ujianB2[slug as UkpTopic] ?? []),
+      ...(ujianB3[slug as UkpTopic] ?? []),
     ] },
   ]),
 ) as unknown as Record<UkpTopic, TopicContent>;
 
 export { KILAT_PREFIX, kilatQuestions } from "./kilat";
+export { UJIAN_B_PREFIX } from "./ujian-b-shared";
 export type { BankItem, Flashcard, SummarySection, TopicContent } from "./types";

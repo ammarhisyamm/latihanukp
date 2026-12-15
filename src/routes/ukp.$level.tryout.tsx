@@ -3,7 +3,14 @@ import { ArrowLeft, ArrowRight, Clock, Flag, ListOrdered, Trophy } from "lucide-
 import { Button } from "@/components/ui/button";
 import { UkpQuiz } from "@/components/ukp-quiz";
 import { isUkpLevel, ukpHead } from "@/lib/ukp";
-import { TRYOUT_SIZE, tryoutInfo, tryoutPacks, tryoutPacksFor, type TryoutPack } from "@/lib/ukp-tryout";
+import {
+  TRYOUT_SIZE,
+  tryoutInfo,
+  tryoutPacks,
+  tryoutPacksFor,
+  tryoutSecondsPerQuestion,
+  type TryoutPack,
+} from "@/lib/ukp-tryout";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/ukp/$level/tryout")({
@@ -18,7 +25,7 @@ export const Route = createFileRoute("/ukp/$level/tryout")({
     loaderData
       ? ukpHead(
           `Tryout UKP Tingkat ${loaderData.level.toUpperCase()}`,
-          "Tiga paket tryout bertingkat, 100 soal per paket, berwaktu dengan tanda ragu-ragu dan pembahasan.",
+          "Empat paket tryout: mudah, sedang, sulit, dan mirip ujian. 100 soal per paket, berwaktu dengan tanda ragu-ragu dan pembahasan.",
         )
       : {},
   component: TryoutPage,
@@ -28,12 +35,15 @@ const accent: Record<TryoutPack, string> = {
   mudah: "bg-[var(--soft-green)] text-[var(--green-ink)]",
   sedang: "bg-[var(--brand-orange-soft)] text-[var(--orange-ink)]",
   sulit: "bg-[var(--error-soft)] text-destructive",
+  ujian: "bg-primary/10 text-primary",
 };
 
 function TryoutPage() {
   const { level } = Route.useLoaderData();
   const { paket } = Route.useSearch();
   const packs = tryoutPacksFor(level);
+  const seconds = tryoutSecondsPerQuestion[level];
+  const minutes = Math.round((TRYOUT_SIZE * seconds) / 60);
 
   if (paket) {
     return (
@@ -44,6 +54,7 @@ function TryoutPage() {
         questions={packs[paket]}
         initialMode="simulasi"
         initialSize={TRYOUT_SIZE}
+        secondsPerQuestion={seconds}
         back={
           <Button variant="ghost" asChild>
             <Link to="/ukp/$level/tryout" params={{ level }}>
@@ -64,14 +75,15 @@ function TryoutPage() {
       </Button>
       <header>
         <p className="mb-1 text-sm font-medium text-primary">Tryout UKP Tingkat {level.toUpperCase()}</p>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">3 paket bertingkat</h1>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">4 paket tryout</h1>
         <p className="mt-2 max-w-[65ch] leading-relaxed text-muted-foreground">
-          Tiap paket berisi {TRYOUT_SIZE} soal yang tidak saling tumpang tindih, mencakup semua mata ujian
-          tingkat ini secara proporsional. Isinya tetap, jadi skor antarpercobaan bisa dibandingkan.
+          Paket 1 sampai 3 berisi {TRYOUT_SIZE} soal bertingkat yang tidak saling tumpang tindih. Paket 4
+          meniru ujian sungguhan: bobot mata ujian dan porsi kasus seperti UKP, dengan soal kasus terbaru dan
+          pola tryout Ortax. Isi tiap paket tetap, jadi skor antarpercobaan bisa dibandingkan.
         </p>
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
           <li className="flex items-center gap-1.5">
-            <Clock className="size-4" aria-hidden="true" /> Timer berjalan, 2 menit per soal
+            <Clock className="size-4" aria-hidden="true" /> {TRYOUT_SIZE} soal, {minutes} menit
           </li>
           <li className="flex items-center gap-1.5">
             <Flag className="size-4" aria-hidden="true" /> Tandai ragu-ragu
@@ -84,7 +96,7 @@ function TryoutPage() {
           </li>
         </ul>
       </header>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {tryoutPacks.map((pack) => {
           const items = packs[pack];
           const hitung = items.filter((item) => item.kind !== "konsep").length;

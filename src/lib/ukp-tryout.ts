@@ -6,17 +6,40 @@ import { levelPool } from "./ukp-pool";
  * Tryout bertingkat: tiga paket tetap (mudah, sedang, sulit) berisi 100 soal
  * per tingkat. Soal tiap topik diurutkan menurut tingkat kesulitan (konsep →
  * kasus → hitung), dibagi tiga, lalu tiap paket mengambil soal dari sepertiga
- * miliknya dengan kuota sebanding jumlah soal topik. Paket tidak saling
+ * miliknya dengan kuota sebanding jumlah soal topik. Paket 1–3 tidak saling
  * tumpang tindih dan isinya sama setiap kali dibuka.
+ *
+ * Paket 4 (mirip ujian) mengambil dari seluruh bank dengan bobot mata ujian
+ * seperti UKP sungguhan dan sekitar 70% soal kasus/hitungan, mendahulukan
+ * soal kasus mirip ujian dan pola Ortax.
  */
 
-export const tryoutPacks = ["mudah", "sedang", "sulit"] as const;
+export const tryoutPacks = ["mudah", "sedang", "sulit", "ujian"] as const;
 export type TryoutPack = (typeof tryoutPacks)[number];
 
 export const tryoutInfo: Record<TryoutPack, { title: string; text: string }> = {
   mudah: { title: "Paket 1 · Mudah", text: "Dominan konsep dan hafalan angka. Cocok untuk pemanasan." },
   sedang: { title: "Paket 2 · Sedang", text: "Campuran konsep, kasus, dan hitungan satu-dua langkah." },
   sulit: { title: "Paket 3 · Sulit", text: "Dominan hitungan dan kasus berlapis, seperti soal ujian." },
+  ujian: {
+    title: "Paket 4 · Mirip ujian",
+    text: "Bobot mata ujian dan porsi kasus seperti UKP sungguhan, memakai soal kasus terbaru dan pola tryout Ortax.",
+  },
+};
+
+/** Waktu simulasi per soal: UKP B 180 menit untuk 100 soal; Tingkat A 2 menit per soal. */
+export const tryoutSecondsPerQuestion: Record<UkpLevel, number> = { a: 120, b: 108 };
+
+/** Bobot mata ujian UKP B (per 100 soal), mengikuti sebaran tryout yang beredar. */
+const examWeightB: Record<string, number> = {
+  "pph-potong-pungut": 20,
+  "pph-badan": 15,
+  "akuntansi-perpajakan": 15,
+  ppn: 15,
+  kup: 15,
+  "pph-orang-pribadi": 10,
+  "pbb-p5l": 5,
+  "bea-meterai": 5,
 };
 
 export const TRYOUT_SIZE = 100;
@@ -42,7 +65,7 @@ export function tryoutPacksFor(level: UkpLevel): Record<TryoutPack, PracticeItem
   const byTopic = new Map<string, PracticeItem[]>();
   for (const item of pool) byTopic.set(item.topicSlug, [...(byTopic.get(item.topicSlug) ?? []), item]);
 
-  const thirds: Record<TryoutPack, Map<string, PracticeItem[]>> = {
+  const thirds: Record<"mudah" | "sedang" | "sulit", Map<string, PracticeItem[]>> = {
     mudah: new Map(),
     sedang: new Map(),
     sulit: new Map(),
@@ -58,7 +81,7 @@ export function tryoutPacksFor(level: UkpLevel): Record<TryoutPack, PracticeItem
   }
 
   const result = {} as Record<TryoutPack, PracticeItem[]>;
-  for (const pack of tryoutPacks) {
+  for (const pack of ["mudah", "sedang", "sulit"] as const) {
     const candidates = thirds[pack];
     const total = [...candidates.values()].reduce((sum, items) => sum + items.length, 0);
     const picked: PracticeItem[] = [];
@@ -73,6 +96,44 @@ export function tryoutPacksFor(level: UkpLevel): Record<TryoutPack, PracticeItem
     picked.push(...rest.slice(0, Math.max(0, TRYOUT_SIZE - picked.length)));
     result[pack] = picked;
   }
+  result.ujian = examPack(level, byTopic, pool.length);
   cache.set(level, result);
   return result;
+}
+
+const priority = (item: PracticeItem) =>
+  item.id.startsWith("ub-") || item.id.startsWith("ortax-") ? 0 : 1;
+
+function examPack(level: UkpLevel, byTopic: Map<string, PracticeItem[]>, total: number) {
+  const picked: PracticeItem[] = [];
+  const rest: PracticeItem[] = [];
+  for (const [topic, items] of byTopic) {
+    const quota =
+      level === "b"
+        ? (examWeightB[topic] ?? 0)
+        : Math.floor((TRYOUT_SIZE * items.length) / Math.max(1, total));
+    const ordered = [...items].sort(
+      (a, b) => priority(a) - priority(b) || hash(`ujian:${a.id}`) - hash(`ujian:${b.id}`),
+    );
+    const hard = ordered.filter((item) => item.kind !== "konsep");
+    const easy = ordered.filter((item) => item.kind === "konsep");
+    const hardQuota = Math.min(hard.length, Math.round(quota * 0.7));
+    const chosen = [...hard.slice(0, hardQuota), ...easy.slice(0, quota - hardQuota)];
+    if (chosen.length < quota) {
+      chosen.push(...hard.slice(hardQuota, hardQuota + quota - chosen.length));
+    }
+    picked.push(...chosen);
+    rest.push(...ordered.filter((item) => !chosen.includes(item)));
+  }
+  rest.sort((a, b) => hash(`ujian+${a.id}`) - hash(`ujian+${b.id}`));
+  picked.push(...rest.slice(0, Math.max(0, TRYOUT_SIZE - picked.length)));
+  // Urutkan per mata ujian seperti lembar ujian, acak di dalam mata ujian.
+  const order = [...byTopic.keys()];
+  return picked
+    .slice(0, TRYOUT_SIZE)
+    .sort(
+      (a, b) =>
+        order.indexOf(a.topicSlug) - order.indexOf(b.topicSlug) ||
+        hash(`urut:${a.id}`) - hash(`urut:${b.id}`),
+    );
 }
