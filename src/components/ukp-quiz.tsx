@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import type { QuestionKind, UkpLevel } from "@/lib/ukp";
 import {
   dueQuestions,
+  isOrtaxStyle,
   loadReview,
   pickQuestions,
   recordAnswer,
@@ -173,8 +174,7 @@ function Setup({
   onStart: (mode: QuizMode, items: PracticeItem[], seconds?: number) => void;
 }) {
   const [mode, setMode] = useState<QuizMode>(initialMode);
-  const advanced = questions.filter((item) => item.id.startsWith("ortax-pattern-"));
-  const originals = questions.filter((item) => item.originalSource);
+  const ortax = questions.filter(isOrtaxStyle);
   const [section, setSection] = useState(
     sections.some((item) => item.id === initialSection) ? initialSection : "",
   );
@@ -389,34 +389,51 @@ function Setup({
           </p>
         )}
       </div>
-      {(originals.length > 0 || advanced.length > 0) && (
-        <div className="flex flex-wrap gap-3">
-          {originals.length > 0 && (
+      {ortax.length > 0 && (
+        <section
+          aria-labelledby="judul-mirip-ortax"
+          className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5"
+        >
+          <div>
+            <h2 id="judul-mirip-ortax" className="font-semibold">
+              Latihan mirip Ortax · {ortax.length} soal
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              Kasus satu paragraf dengan pola tryout Ortax: nama, angka, dan faktanya diubah, pembahasan
+              lengkap dengan dasar hukum. Soal ini juga ikut di latihan dan simulasi biasa.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
-              onClick={() => onStart("latihan", originals)}
+              onClick={() => onStart("latihan", pickQuestions(ortax, Math.min(20, ortax.length), !slug))}
             >
-              Soal asli Ortax · {originals.length} soal
+              Latihan {Math.min(20, ortax.length)} soal
             </Button>
-          )}
-          {advanced.length > 0 && (
-            <Button
-              variant="outline"
-              onClick={() =>
-                onStart(
-                  "latihan",
-                  pickQuestions(advanced, advanced.length, !slug),
-                )
-              }
-            >
-              Kasus lanjutan Ortax · {advanced.length} soal
-            </Button>
-          )}
-        </div>
+            {ortax.length > 20 && (
+              <Button
+                variant="outline"
+                onClick={() => onStart("latihan", pickQuestions(ortax, ortax.length, !slug))}
+              >
+                Semua {ortax.length} soal
+              </Button>
+            )}
+            {ortax.length >= 25 && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  const items = pickQuestions(ortax, Math.min(50, ortax.length), !slug);
+                  onStart("simulasi", items, items.length * secondsPerQuestion);
+                }}
+              >
+                Simulasi {Math.min(50, ortax.length)} soal berwaktu
+              </Button>
+            )}
+          </div>
+        </section>
       )}
       <p className="text-xs leading-relaxed text-muted-foreground">
         Soal yang belum pernah kamu lihat di browser ini diprioritaskan.{" "}
-        {originals.length > 0 && "Urutan pilihan soal asli mengikuti sumber. "}
         Simulasi adalah latihan mandiri. Jumlah soal dan durasi ujian resmi
         mengikuti pengumuman BPPK.
       </p>

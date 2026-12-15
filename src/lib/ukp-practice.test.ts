@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { levelPool } from "./ukp-pool";
 import {
   dueQuestions,
+  isOrtaxStyle,
   loadReview,
   pickQuestions,
   recordAnswer,
@@ -68,29 +69,12 @@ describe("latihan UKP", () => {
     expect([...item.options].sort()).toEqual(["1", "2", "3", "4"]);
   });
 
-  it("memasukkan soal asli ke Tingkat B dengan bagian materi, urutan pilihan, dan kunci asli", () => {
-    const originals = levelPool("b").filter((item) => item.originalSource);
-    expect(levelPool("a").some((item) => item.originalSource)).toBe(false);
-    expect(originals).toHaveLength(7);
-    expect(new Set(originals.map((item) => item.id)).size).toBe(
-      originals.length,
-    );
-    for (const item of originals) {
-      expect(item.sectionTitle, item.id).toBeTruthy();
-      expect(withShuffledOptions(item)).toBe(item);
-    }
-    const keys = Object.fromEntries(
-      originals.map(({ id, answer }) => [id, answer]),
-    );
-    expect(keys).toEqual({
-      "ortax-original-neto-dokter": 0,
-      "ortax-original-bukti-potong-nonresiden": 3,
-      "ortax-original-restitusi-banding": 1,
-      "ortax-original-dua-bukti-potong": 0,
-      "ortax-original-ppn-dibebaskan": 0,
-      "ortax-original-biaya-pemagangan": 1,
-      "ortax-original-kredit-pph-24": 0,
-    });
+  it("tidak memuat salinan soal asli Ortax, hanya variasi pola Ortax di Tingkat B", () => {
+    expect(levelPool("b").some((item) => item.originalSource)).toBe(false);
+    const pattern = levelPool("b").filter((item) => isOrtaxStyle(item));
+    expect(pattern.length).toBeGreaterThan(150);
+    expect(levelPool("a").some((item) => item.id.startsWith("ortax-pattern-"))).toBe(false);
+    for (const item of pattern) expect(item.prompt, item.id).not.toMatch(/ortax/i);
   });
 
   it("menyimpan bagian yang sudah dipahami per tingkat", () => {

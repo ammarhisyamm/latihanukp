@@ -13,6 +13,7 @@ import ppn from "./ppn";
 import { ujianB1 } from "./ujian-b-1";
 import { ujianB2 } from "./ujian-b-2";
 import { ujianB3 } from "./ujian-b-3";
+import { ujianB4 } from "./ujian-b-4";
 
 const base: Record<UkpTopic, TopicContent> = {
   "bea-meterai": beaMeterai,
@@ -34,6 +35,7 @@ export const topicContent = Object.fromEntries(
       ...(ujianB1[slug as UkpTopic] ?? []),
       ...(ujianB2[slug as UkpTopic] ?? []),
       ...(ujianB3[slug as UkpTopic] ?? []),
+      ...(ujianB4[slug as UkpTopic] ?? []),
     ] },
   ]),
 ) as unknown as Record<UkpTopic, TopicContent>;
