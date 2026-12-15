@@ -1,6 +1,8 @@
 # Latihan UKP
 
-Situs persiapan Ujian Kompetensi Perpajakan (UKP) Tingkat A dan B. Setiap topik punya rangkuman per butir booklet (poin inti, tabel angka, jebakan soal), contoh langkah demi langkah, dan kartu hafalan. Bank latihan memuat 461 soal, ditambah drill hitung dengan angka acak. Mode latihan mencakup latihan dengan pembahasan langsung, simulasi ujian berwaktu dengan navigasi nomor soal dan tanda ragu-ragu, serta ulang soal salah. Riwayat dan jadwal ulang disimpan per tingkat di browser.
+Situs persiapan Ujian Kompetensi Perpajakan (UKP) Tingkat A dan B. Setiap topik punya rangkuman per butir booklet (poin inti, tabel angka, jebakan soal), contoh langkah demi langkah, dan kartu hafalan. Bank latihan memuat 505 soal, ditambah drill hitung dengan angka acak. Mode latihan mencakup latihan dengan pembahasan langsung, simulasi ujian berwaktu dengan navigasi nomor soal dan tanda ragu-ragu, serta ulang soal salah. Riwayat dan jadwal ulang disimpan per tingkat di browser.
+
+Halaman Rangkuman kilat (`/ukp/a/kilat` dan `/ukp/b/kilat`) meringkas angka dan alur yang paling sering keluar dalam satu halaman, disusun dari infografis rangkuman yang beredar di Threads dan dicek ke aturan terbaru, lengkap dengan daftar koreksi atas bagian infografis yang keliru. Paket 44 soal kilat (`src/lib/content/kilat.ts`) bisa dikerjakan sebagai latihan atau simulasi berwaktu dari halaman itu, dan juga ikut masuk latihan per topik.
 
 Tujuh soal asli Ortax tersedia di latihan per topik dan latihan campuran Tingkat B. Tombol Soal asli Ortax memulai sesi langsung dengan urutan pilihan dan kunci dari sumber.
 
