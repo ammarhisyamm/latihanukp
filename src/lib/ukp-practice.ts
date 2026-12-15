@@ -86,6 +86,11 @@ export function pickQuestions(pool: PracticeItem[], size: number, balanceTopics:
   return [...diversify(shuffled(unseen)), ...diversify(seen)].slice(0, size);
 }
 
+/** Soal latihan mirip Ortax: kasus lanjutan pola Ortax dan paket kasus mirip ujian UKP B. */
+export function isOrtaxStyle(item: Pick<Question, "id">) {
+  return item.id.startsWith("ortax-pattern-") || item.id.startsWith("ub-");
+}
+
 /** Acak pilihan dan sesuaikan indeks jawaban, kecuali pada soal asli. */
 export function withShuffledOptions<T extends Question>(item: T): T {
   if (item.originalSource) return item;

@@ -8,7 +8,7 @@ Halaman Tryout (`/ukp/a/tryout` dan `/ukp/b/tryout`) menyediakan 4 paket berisi 
 
 Paket kasus mirip ujian UKP B (`src/lib/content/ujian-b-*.ts`, id `ub-`) berisi studi kasus satu paragraf dengan pengecoh dari kesalahan satu langkah, ditulis mengikuti pola tryout Ortax (bukti potong Coretax, hitung tanggal jatuh tempo, sanksi, rekonsiliasi fiskal) tanpa menyalin soalnya.
 
-Tujuh soal asli Ortax tersedia di latihan per topik dan latihan campuran Tingkat B. Tombol Soal asli Ortax memulai sesi langsung dengan urutan pilihan dan kunci dari sumber.
+Bagian **Latihan mirip Ortax** di latihan per topik dan campuran Tingkat B mengumpulkan semua kasus berpola tryout Ortax (nama, angka, dan fakta diubah) dalam satu tempat: latihan 20 soal, semua soal, atau simulasi berwaktu.
 
 Situs publik tersedia di [latihanukp.vercel.app](https://latihanukp.vercel.app).
 

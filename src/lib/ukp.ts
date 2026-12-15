@@ -1,5 +1,4 @@
 import { getOrtaxAdvancedQuestions } from "./ukp-ortax-advanced";
-import { getOrtaxOriginalQuestions } from "./ukp-ortax-original";
 import { topicContent } from "./content";
 import type { Flashcard, SummarySection } from "./content";
 import { getBookletItems } from "./ukp-curriculum";
@@ -171,7 +170,6 @@ export function getUkpTopic(level: UkpLevel, slug: string): UkpTopicData | undef
                 ...item,
                 section: summary.find((section) => section.bookletItem?.b === item.bookletItem)?.id,
               })),
-              ...getOrtaxOriginalQuestions(key),
             ]
           : [],
       ),
