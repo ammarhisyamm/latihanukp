@@ -1,5 +1,15 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, GraduationCap, ListChecks, Zap } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Flame,
+  GraduationCap,
+  ListChecks,
+  Trophy,
+  Zap,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { KILAT_PREFIX } from "@/lib/content";
 import { findUkpTopic, isUkpLevel, ukpHead, ukpTopics, type UkpLevel } from "@/lib/ukp";
@@ -126,13 +136,20 @@ function KilatPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4 sm:p-5">
         <p className="max-w-[55ch] text-sm leading-relaxed text-muted-foreground">
           Sudah selesai membaca? Uji dengan {count} soal paket kilat dalam format simulasi ujian, lalu lanjut
-          ke simulasi semua topik.
+          ke tryout 3 paket bertingkat.
         </p>
-        <Button size="lg" asChild>
-          <Link to="/ukp/$level/campuran" params={{ level }} search={{ mode: "simulasi", paket: "kilat" }}>
-            Mulai simulasi <ArrowRight aria-hidden="true" />
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button size="lg" variant="outline" asChild>
+            <Link to="/ukp/$level/tryout" params={{ level }}>
+              <Trophy aria-hidden="true" /> Tryout 3 paket
+            </Link>
+          </Button>
+          <Button size="lg" asChild>
+            <Link to="/ukp/$level/campuran" params={{ level }} search={{ mode: "simulasi", paket: "kilat" }}>
+              Mulai simulasi <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
       </div>
     </div>
   );
@@ -177,7 +194,14 @@ function Block({
     Boolean(block.table && (block.table.head.length > 2 || block.table.rows.length > 6)) || Boolean(block.steps && block.steps.length > 4);
   return (
     <article className={cn("flex flex-col rounded-xl border bg-card p-4 sm:p-5", wide && "lg:col-span-2")}>
-      <h3 className="font-semibold text-balance">{block.title}</h3>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h3 className="font-semibold text-balance">{block.title}</h3>
+        {block.hot && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--error-soft)] px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-destructive">
+            <Flame className="size-3.5" aria-hidden="true" /> Sering keluar
+          </span>
+        )}
+      </div>
 
       {block.steps && (
         <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">

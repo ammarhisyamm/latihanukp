@@ -16,6 +16,7 @@ import { Route as UkpLevelIndexRouteImport } from './routes/ukp.$level.index'
 import { Route as UkpLevelTopicRouteImport } from './routes/ukp.$level.$topic'
 import { Route as UkpLevelCampuranRouteImport } from './routes/ukp.$level.campuran'
 import { Route as UkpLevelKilatRouteImport } from './routes/ukp.$level.kilat'
+import { Route as UkpLevelTryoutRouteImport } from './routes/ukp.$level.tryout'
 import { Route as UkpLevelTopicMateriRouteImport } from './routes/ukp.$level.$topic_.materi'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +54,11 @@ const UkpLevelKilatRoute = UkpLevelKilatRouteImport.update({
   path: '/ukp/$level/kilat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UkpLevelTryoutRoute = UkpLevelTryoutRouteImport.update({
+  id: '/ukp/$level/tryout',
+  path: '/ukp/$level/tryout',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UkpLevelTopicMateriRoute = UkpLevelTopicMateriRouteImport.update({
   id: '/ukp/$level/$topic_/materi',
   path: '/ukp/$level/$topic/materi',
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/ukp/$level/$topic': typeof UkpLevelTopicRoute
   '/ukp/$level/campuran': typeof UkpLevelCampuranRoute
   '/ukp/$level/kilat': typeof UkpLevelKilatRoute
+  '/ukp/$level/tryout': typeof UkpLevelTryoutRoute
   '/ukp/$level/': typeof UkpLevelIndexRoute
   '/ukp/$level/$topic/materi': typeof UkpLevelTopicMateriRoute
 }
@@ -76,6 +83,7 @@ export interface FileRoutesByTo {
   '/ukp/$level/$topic': typeof UkpLevelTopicRoute
   '/ukp/$level/campuran': typeof UkpLevelCampuranRoute
   '/ukp/$level/kilat': typeof UkpLevelKilatRoute
+  '/ukp/$level/tryout': typeof UkpLevelTryoutRoute
   '/ukp/$level': typeof UkpLevelIndexRoute
   '/ukp/$level/$topic/materi': typeof UkpLevelTopicMateriRoute
 }
@@ -87,6 +95,7 @@ export interface FileRoutesById {
   '/ukp/$level/$topic': typeof UkpLevelTopicRoute
   '/ukp/$level/campuran': typeof UkpLevelCampuranRoute
   '/ukp/$level/kilat': typeof UkpLevelKilatRoute
+  '/ukp/$level/tryout': typeof UkpLevelTryoutRoute
   '/ukp/$level/': typeof UkpLevelIndexRoute
   '/ukp/$level/$topic_/materi': typeof UkpLevelTopicMateriRoute
 }
@@ -99,6 +108,7 @@ export interface FileRouteTypes {
     | '/ukp/$level/$topic'
     | '/ukp/$level/campuran'
     | '/ukp/$level/kilat'
+    | '/ukp/$level/tryout'
     | '/ukp/$level/'
     | '/ukp/$level/$topic/materi'
   fileRoutesByTo: FileRoutesByTo
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/ukp/$level/$topic'
     | '/ukp/$level/campuran'
     | '/ukp/$level/kilat'
+    | '/ukp/$level/tryout'
     | '/ukp/$level'
     | '/ukp/$level/$topic/materi'
   id:
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/ukp/$level/$topic'
     | '/ukp/$level/campuran'
     | '/ukp/$level/kilat'
+    | '/ukp/$level/tryout'
     | '/ukp/$level/'
     | '/ukp/$level/$topic_/materi'
   fileRoutesById: FileRoutesById
@@ -130,6 +142,7 @@ export interface RootRouteChildren {
   UkpLevelTopicRoute: typeof UkpLevelTopicRoute
   UkpLevelCampuranRoute: typeof UkpLevelCampuranRoute
   UkpLevelKilatRoute: typeof UkpLevelKilatRoute
+  UkpLevelTryoutRoute: typeof UkpLevelTryoutRoute
   UkpLevelIndexRoute: typeof UkpLevelIndexRoute
   UkpLevelTopicMateriRoute: typeof UkpLevelTopicMateriRoute
 }
@@ -185,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UkpLevelKilatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ukp/$level/tryout': {
+      id: '/ukp/$level/tryout'
+      path: '/ukp/$level/tryout'
+      fullPath: '/ukp/$level/tryout'
+      preLoaderRoute: typeof UkpLevelTryoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ukp/$level/$topic_/materi': {
       id: '/ukp/$level/$topic_/materi'
       path: '/ukp/$level/$topic/materi'
@@ -202,6 +222,7 @@ const rootRouteChildren: RootRouteChildren = {
   UkpLevelTopicRoute: UkpLevelTopicRoute,
   UkpLevelCampuranRoute: UkpLevelCampuranRoute,
   UkpLevelKilatRoute: UkpLevelKilatRoute,
+  UkpLevelTryoutRoute: UkpLevelTryoutRoute,
   UkpLevelIndexRoute: UkpLevelIndexRoute,
   UkpLevelTopicMateriRoute: UkpLevelTopicMateriRoute,
 }
