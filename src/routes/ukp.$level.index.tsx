@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Search,
   Shuffle,
+  Trophy,
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -140,30 +141,22 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
         />
       </section>
 
-      <Link
-        to="/ukp/$level/kilat"
-        params={{ level }}
-        className="group flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--orange-ink)]/30 bg-[var(--brand-orange-soft)] p-4 transition-colors hover:border-[var(--orange-ink)]/60 sm:p-5"
-      >
-        <span className="flex min-w-0 items-start gap-3">
-          <span
-            className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-orange)] text-white"
-            aria-hidden="true"
-          >
-            <Zap className="size-5" />
-          </span>
-          <span className="min-w-0">
-            <span className="block font-semibold">Rangkuman kilat + paket soal</span>
-            <span className="block text-sm leading-relaxed text-muted-foreground">
-              Ringkasan satu halaman (alur sengketa, TER, natura, tarif potput
-              {level === "b" ? ", Pasal 31E" : ""}) beserta koreksi infografis yang beredar.
-            </span>
-          </span>
-        </span>
-        <span className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--orange-ink)]">
-          Buka <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-        </span>
-      </Link>
+      <section aria-label="Rangkuman kilat dan tryout" className="grid gap-3 md:grid-cols-2">
+        <Highlight
+          to="/ukp/$level/kilat"
+          level={level}
+          icon={<Zap className="size-5" />}
+          title="Rangkuman kilat + paket soal"
+          text={`Ringkasan satu halaman (alur sengketa, TER, natura, tarif potput${level === "b" ? ", Pasal 31E" : ""}) beserta koreksi infografis yang beredar.`}
+        />
+        <Highlight
+          to="/ukp/$level/tryout"
+          level={level}
+          icon={<Trophy className="size-5" />}
+          title="Tryout 3 paket bertingkat"
+          text="Mudah, sedang, sulit. 100 soal per paket, berwaktu, tandai ragu-ragu, skor dan pembahasan."
+        />
+      </section>
 
       <section aria-labelledby="ukp-topic-list" className="overflow-hidden rounded-xl border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4 sm:p-5">
@@ -364,6 +357,45 @@ function Action({
   return (
     <Link to="/ukp/$level/campuran" params={{ level }} search={{ mode: to }} className={className}>
       {body}
+    </Link>
+  );
+}
+
+function Highlight({
+  to,
+  level,
+  icon,
+  title,
+  text,
+}: {
+  to: "/ukp/$level/kilat" | "/ukp/$level/tryout";
+  level: UkpLevel;
+  icon: ReactNode;
+  title: string;
+  text: string;
+}) {
+  return (
+    <Link
+      to={to}
+      params={{ level }}
+      className="group flex items-start gap-3 rounded-xl border border-[var(--orange-ink)]/30 bg-[var(--brand-orange-soft)] p-4 transition-colors hover:border-[var(--orange-ink)]/60 sm:p-5"
+    >
+      <span
+        className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-orange)] text-white"
+        aria-hidden="true"
+      >
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center justify-between gap-2 font-semibold">
+          {title}
+          <ArrowRight
+            className="size-4 shrink-0 text-[var(--orange-ink)] transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </span>
+        <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{text}</span>
+      </span>
     </Link>
   );
 }

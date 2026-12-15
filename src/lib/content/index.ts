@@ -3,6 +3,7 @@ import type { TopicContent } from "./types";
 import akuntansi from "./akuntansi-perpajakan";
 import beaMeterai from "./bea-meterai";
 import { kilatQuestions } from "./kilat";
+import { kilatQuestions2 } from "./kilat-2";
 import kup from "./kup";
 import pbb from "./pbb-p5l";
 import badan from "./pph-badan";
@@ -25,7 +26,9 @@ const base: Record<UkpTopic, TopicContent> = {
 export const topicContent = Object.fromEntries(
   Object.entries(base).map(([slug, content]) => [
     slug,
-    { ...content, questions: [...content.questions, ...(kilatQuestions[slug as UkpTopic] ?? [])] },
+    { ...content, questions: [...content.questions, ...(kilatQuestions[slug as UkpTopic] ?? []),
+      ...(kilatQuestions2[slug as UkpTopic] ?? []),
+    ] },
   ]),
 ) as unknown as Record<UkpTopic, TopicContent>;
 

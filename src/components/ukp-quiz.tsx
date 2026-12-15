@@ -53,6 +53,8 @@ export type UkpQuizProps = {
   drill?: (() => PracticeItem[]) | undefined;
   initialMode?: QuizMode | undefined;
   initialSection?: string | undefined;
+  /** Jumlah soal awal, mis. 100 untuk paket tryout. */
+  initialSize?: number | undefined;
   back: ReactNode;
 };
 
@@ -156,6 +158,7 @@ function Setup({
   drill,
   initialMode = "latihan",
   initialSection = "",
+  initialSize,
   review,
   onStart,
 }: UkpQuizProps & {
@@ -169,7 +172,7 @@ function Setup({
     sections.some((item) => item.id === initialSection) ? initialSection : "",
   );
   const [kinds, setKinds] = useState<QuestionKind[]>([]);
-  const [size, setSize] = useState(mode === "simulasi" ? 50 : 10);
+  const [size, setSize] = useState(initialSize ?? (mode === "simulasi" ? 50 : 10));
   const due = dueQuestions(questions, review, questions.length);
   const attempted = questions.filter((item) => review[item.id]).length;
   const mastered = questions.filter((item) => review[item.id]?.streak === 3).length;

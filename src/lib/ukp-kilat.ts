@@ -16,6 +16,8 @@ export type KilatBlock = {
   /** Alur bertahap, mis. penagihan atau sengketa. */
   steps?: readonly { label: string; when: string; note?: string }[];
   table?: { head: readonly string[]; rows: readonly (readonly string[])[] };
+  /** Ditandai "Sering keluar" di halaman. */
+  hot?: boolean;
   /** Rumus atau hafalan inti yang ditonjolkan. */
   formula?: readonly string[];
 };
@@ -43,6 +45,7 @@ export const kilatTopics: readonly KilatTopic[] = [
     blocks: [
       {
         title: "Alur penagihan aktif",
+        hot: true,
         levels: AB,
         section: "penagihan",
         steps: [
@@ -60,6 +63,7 @@ export const kilatTopics: readonly KilatTopic[] = [
       },
       {
         title: "Alur sengketa pajak",
+        hot: true,
         levels: AB,
         section: "sengketa",
         steps: [
@@ -96,6 +100,7 @@ export const kilatTopics: readonly KilatTopic[] = [
       },
       {
         title: "Angka wajib hafal",
+        hot: true,
         levels: AB,
         section: "bayar-lapor",
         facts: [
@@ -117,6 +122,7 @@ export const kilatTopics: readonly KilatTopic[] = [
     blocks: [
       {
         title: "Kategori TER bulanan",
+        hot: true,
         levels: AB,
         section: "tarif-ter",
         table: {
@@ -133,6 +139,7 @@ export const kilatTopics: readonly KilatTopic[] = [
       },
       {
         title: "Cara hitung PPh 21 (poin 7 a–g)",
+        hot: true,
         levels: AB,
         section: "hitung-21",
         table: {
@@ -168,6 +175,7 @@ export const kilatTopics: readonly KilatTopic[] = [
       },
       {
         title: "Natura yang dikecualikan (PMK 66/2023)",
+        hot: true,
         levels: AB,
         section: "natura",
         table: {
@@ -188,6 +196,7 @@ export const kilatTopics: readonly KilatTopic[] = [
       },
       {
         title: "PPh 21 final sekaligus",
+        hot: true,
         levels: AB,
         section: "final-21",
         table: {
@@ -203,6 +212,7 @@ export const kilatTopics: readonly KilatTopic[] = [
       },
       {
         title: "Peta tarif PPh potong/pungut",
+        hot: true,
         levels: AB,
         section: "pph23",
         table: {
@@ -236,6 +246,7 @@ export const kilatTopics: readonly KilatTopic[] = [
     blocks: [
       {
         title: "PTKP dan tarif Pasal 17",
+        hot: true,
         levels: AB,
         section: "ptkp-tarif",
         table: {
@@ -254,6 +265,7 @@ export const kilatTopics: readonly KilatTopic[] = [
       },
       {
         title: "PH, MT, dan NPPN",
+        hot: true,
         levels: AB,
         section: "keluarga",
         table: {
@@ -276,6 +288,7 @@ export const kilatTopics: readonly KilatTopic[] = [
     blocks: [
       {
         title: "Pasal 31E menurut omzet",
+        hot: true,
         levels: B,
         section: "tarif-31e",
         table: {
@@ -293,6 +306,7 @@ export const kilatTopics: readonly KilatTopic[] = [
       },
       {
         title: "Penyusutan fiskal (PMK 72/2023)",
+        hot: true,
         levels: B,
         section: "penyusutan",
         table: {
@@ -347,6 +361,7 @@ export const kilatTopics: readonly KilatTopic[] = [
     blocks: [
       {
         title: "PPN dalam satu kartu",
+        hot: true,
         levels: AB,
         section: "dpp-tarif",
         facts: [
@@ -366,6 +381,7 @@ export const kilatTopics: readonly KilatTopic[] = [
     blocks: [
       {
         title: "PBB-P5L dalam satu kartu",
+        hot: true,
         levels: B,
         section: "njkp-tarif",
         formula: ["PBB = 0,5% × NJKP · NJKP = 40% × (NJOP − NJOPTKP Rp12 jt)"],
@@ -451,6 +467,18 @@ export const kilatCorrections: readonly KilatCorrection[] = [
     claim: "Pengukuhan PKP mengikuti PMK 197/2013.",
     fact: "Batas lapor pengukuhan sekarang akhir tahun buku saat omzet Rp4,8 miliar terlampaui.",
     legal: "PMK 164/2023; PMK 81/2024",
+  },
+  {
+    topic: "kup",
+    claim: "PK diajukan 3 bulan sejak putusan Pengadilan Pajak berkekuatan hukum tetap.",
+    fact: "Tenggat 3 bulan dihitung menurut alasannya: sejak diketahui kebohongan/tipu muslihat, sejak tanggal ditemukan bukti baru (novum), atau sejak putusan dikirim untuk alasan lainnya.",
+    legal: "UU 14/2002 Pasal 92",
+  },
+  {
+    topic: "pph-potong-pungut",
+    claim: "Dasar hukum tarif dan pengecualian PPh 22 ditulis PMK 81/2024.",
+    fact: "Tarif dan pengecualian PPh 22 diatur PMK 34/2017 s.t.d.t.d. PMK 41/2022; PMK 81/2024 mengatur tata cara setor dan lapornya.",
+    legal: "PMK 34/2017 s.t.d.t.d. PMK 41/2022; PMK 81/2024",
   },
   {
     topic: "pph-badan",
