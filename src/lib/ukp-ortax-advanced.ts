@@ -289,18 +289,18 @@ const cases: Partial<Record<UkpTopic, AdvancedCase[]>> = {
       "Pakai kurs KMK saat faktur wajib dibuat: USD8.000 × Rp16.200 = Rp129,6 juta. PPN = 11% × Rp129,6 juta = Rp14.256.000. Kurs pada hari pelunasan tidak mengganti dasar pada faktur awal.",
     ],
     [
-      "ppn-kode-04-dan-pm-sedan",
+      "ppn-kode-04-dan-pm-dibebaskan",
       "6",
       [b, 44],
-      "Pada Masa Mei 2026, PKP PT Mandiri menyerahkan BKP nonmewah Rp300 juta (memakai DPP Nilai Lain 11/12 sesuai PMK 131/2024), membeli bahan baku Rp150 juta (Faktur Pajak sah, PPN 11% = Rp16,5 juta), dan membeli mobil sedan operasional direksi Rp400 juta (PPN BKP mewah 12% = Rp48 juta). Berapa PPN kurang bayar Masa Mei 2026 dan kode transaksi Faktur Pajak atas penyerahan BKP nonmewah tersebut?",
+      "Pada Masa Mei 2026, PKP PT Mandiri menyerahkan BKP nonmewah Rp300 juta (memakai DPP Nilai Lain 11/12 sesuai PMK 131/2024). Ia membeli bahan baku untuk produksi BKP terutang Rp150 juta (PPN 11% = Rp16,5 juta) dan membeli peralatan khusus untuk unit penyerahan BKP yang dibebaskan PPN Rp100 juta (PPN 11% = Rp11 juta). Berapa PPN kurang bayar Masa Mei 2026 dan kode transaksi Faktur Pajak atas penyerahan BKP nonmewah tersebut?",
       [
         "Rp16.500.000 dan kode transaksi 04",
         "Rp16.500.000 dan kode transaksi 01",
-        "Lebih bayar Rp31.500.000 dan kode transaksi 04",
+        "Rp5.500.000 dan kode transaksi 04",
         "Rp19.500.000 dan kode transaksi 01",
       ],
       0,
-      "PPN Keluaran BKP nonmewah = 12% × (11/12 × Rp300 juta) = Rp33 juta, diterbitkan dengan kode transaksi 04 (DPP Nilai Lain). Pajak Masukan mobil sedan tidak dapat dikreditkan (Pasal 9 ayat (8) huruf c UU PPN), sehingga hanya PM bahan baku Rp16,5 juta yang dikreditkan. Kurang bayar = Rp33 juta − Rp16,5 juta = Rp16.500.000.",
+      "PPN Keluaran BKP nonmewah = 12% × (11/12 × Rp300 juta) = Rp33 juta, memakai kode transaksi 04 (DPP Nilai Lain). Pajak Masukan Rp11 juta untuk penyerahan dibebaskan tidak dapat dikreditkan (Pasal 16B ayat (3) UU PPN), sehingga hanya PM bahan baku Rp16,5 juta yang dikreditkan. Kurang bayar = Rp33 juta − Rp16,5 juta = Rp16.500.000.",
     ],
     [
       "ppn-kms-dan-jkp-ln",

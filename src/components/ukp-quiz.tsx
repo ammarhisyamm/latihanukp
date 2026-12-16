@@ -296,8 +296,10 @@ function Setup({
             <label
               key={item.id}
               className={cn(
-                "flex cursor-pointer flex-col gap-2 rounded-xl border bg-card p-4 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
-                mode === item.id ? "border-primary bg-primary/5" : "hover:border-primary/40",
+                "flex cursor-pointer flex-col gap-2 rounded-xl border bg-card p-4 shadow-xs transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50",
+                mode === item.id
+                  ? "border-primary bg-primary/[0.04] shadow-[inset_0_0_0_1px_var(--primary)]"
+                  : "hover:border-primary/40 hover:shadow-sm",
                 item.off && "cursor-not-allowed opacity-60",
               )}
             >
@@ -626,11 +628,11 @@ function Runner({
                 role="timer"
                 aria-label="Sisa waktu"
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-semibold tabular-nums sm:px-3",
-                  remaining < 300 && "border-destructive text-destructive",
+                  "inline-flex h-8 items-center gap-1.5 rounded-lg border bg-background px-2.5 text-sm font-semibold tabular-nums sm:px-3",
+                  remaining < 300 && "border-destructive bg-[var(--error-soft)] text-destructive",
                 )}
               >
-                <Clock className="size-4" aria-hidden="true" /> {clock(remaining)}
+                <Clock className="size-3.5" aria-hidden="true" /> {clock(remaining)}
               </span>
             )}
             <Button
@@ -638,6 +640,7 @@ function Runner({
               size="sm"
               aria-pressed={showCalc}
               onClick={() => setShowCalc((v) => !v)}
+              className="h-8"
             >
               <Calculator aria-hidden="true" />
               <span className="hidden sm:inline">Kalkulator</span>
@@ -647,21 +650,21 @@ function Runner({
               size="sm"
               aria-expanded={showMobileNav}
               onClick={() => setShowMobileNav((v) => !v)}
-              className="lg:hidden"
+              className="h-8 lg:hidden"
             >
               <LayoutGrid aria-hidden="true" />
               <span className="tabular-nums">
                 {exam ? answered : run.checked.filter(Boolean).length}/{run.items.length}
               </span>
             </Button>
-            <Button variant="ghost" size="sm" onClick={onQuit}>
+            <Button variant="ghost" size="sm" onClick={onQuit} className="h-8">
               <X aria-hidden="true" /> <span className="hidden sm:inline">Keluar</span>
             </Button>
           </div>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full bg-primary transition-[width]"
+            className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
             style={{
               width: `${((exam ? answered : run.checked.filter(Boolean).length) / run.items.length) * 100}%`,
             }}
@@ -677,7 +680,7 @@ function Runner({
                 {run.items.length}
               </span>
             </div>
-            <ol className="grid max-h-48 grid-cols-6 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-10">
+            <ol className="grid max-h-48 grid-cols-6 gap-1.5 overflow-y-auto p-1 sm:grid-cols-10">
               {run.items.map((item, i) => {
                 const state = status(i);
                 return (
@@ -688,8 +691,10 @@ function Runner({
                       aria-label={`Soal ${i + 1}`}
                       aria-current={state === "current" ? "step" : undefined}
                       className={cn(
-                        "flex aspect-square w-full items-center justify-center rounded-md border bg-card text-xs font-medium tabular-nums",
-                        state === "current" && "border-primary ring-2 ring-primary",
+                        "flex aspect-square w-full items-center justify-center rounded-lg border bg-card text-xs leading-none font-medium tabular-nums transition-colors",
+                        state === "empty" && "hover:border-primary/40 hover:bg-muted/60",
+                        state === "current" &&
+                          "border-2 border-primary bg-primary/10 font-bold text-primary",
                         state === "done" && "border-primary bg-primary text-primary-foreground",
                         state === "flag" &&
                           "border-[var(--orange-ink)] bg-[var(--brand-orange-soft)] text-[var(--orange-ink)]",
@@ -747,17 +752,21 @@ function Runner({
                 disabled={checked}
                 onClick={() => choose(i)}
                 className={cn(
-                  "flex min-h-13 w-full items-start gap-3 rounded-lg border bg-background px-3 py-3 text-left text-[15px] leading-relaxed transition-colors",
-                  !checked && "hover:border-primary/50 hover:bg-primary/5",
-                  selected && !checked && "border-primary bg-primary/5 ring-1 ring-primary",
-                  correct && "border-[var(--green-ink)] bg-[var(--soft-green)]",
-                  wrong && "border-destructive bg-[var(--error-soft)]",
-                  checked && !correct && !wrong && "opacity-70",
+                  "flex min-h-13 w-full items-start gap-3 rounded-xl border bg-background px-3.5 py-3 text-left text-[15px] leading-relaxed transition-colors",
+                  !checked && "hover:border-primary/50 hover:bg-primary/[0.04]",
+                  selected &&
+                    !checked &&
+                    "border-primary bg-primary/[0.05] shadow-[inset_0_0_0_1px_var(--primary)]",
+                  correct &&
+                    "border-[var(--green-ink)] bg-[var(--soft-green)] shadow-[inset_0_0_0_1px_var(--green-ink)]",
+                  wrong &&
+                    "border-destructive bg-[var(--error-soft)] shadow-[inset_0_0_0_1px_var(--destructive)]",
+                  checked && !correct && !wrong && "opacity-65",
                 )}
               >
                 <span
                   className={cn(
-                    "flex size-7 shrink-0 items-center justify-center rounded-md border text-sm font-semibold",
+                    "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg border text-sm leading-none font-semibold transition-colors",
                     selected && !checked && "border-primary bg-primary text-primary-foreground",
                     correct && "border-[var(--green-ink)] bg-[var(--green-ink)] text-white",
                     wrong && "border-destructive bg-destructive text-white",
@@ -856,7 +865,7 @@ function Runner({
           {exam ? `${answered} dijawab` : `${run.checked.filter(Boolean).length} diperiksa`} dari{" "}
           {run.items.length}
         </p>
-        <ol className="grid max-h-[52vh] grid-cols-6 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-10 lg:grid-cols-5">
+        <ol className="grid max-h-[52vh] grid-cols-6 gap-1.5 overflow-y-auto p-1 sm:grid-cols-10 lg:grid-cols-5">
           {run.items.map((item, i) => {
             const state = status(i);
             return (
@@ -867,8 +876,10 @@ function Runner({
                   aria-label={`Soal ${i + 1}`}
                   aria-current={state === "current" ? "step" : undefined}
                   className={cn(
-                    "flex aspect-square w-full items-center justify-center rounded-md border text-xs font-medium tabular-nums",
-                    state === "current" && "border-primary ring-2 ring-primary",
+                    "flex aspect-square w-full items-center justify-center rounded-lg border text-xs leading-none font-medium tabular-nums transition-colors",
+                    state === "empty" && "bg-background hover:border-primary/40 hover:bg-muted/60",
+                    state === "current" &&
+                      "border-2 border-primary bg-primary/10 font-bold text-primary",
                     state === "done" && "border-primary bg-primary text-primary-foreground",
                     state === "flag" &&
                       "border-[var(--orange-ink)] bg-[var(--brand-orange-soft)] text-[var(--orange-ink)]",
@@ -940,10 +951,19 @@ function Explanation({
   return (
     <div
       className={cn(
-        "rounded-lg border-l-4 bg-muted p-4 text-sm leading-relaxed",
-        right ? "border-l-[var(--green-ink)]" : "border-l-destructive",
+        "relative overflow-hidden rounded-xl border p-4 pl-5 text-sm leading-relaxed",
+        right
+          ? "border-[var(--green-ink)]/25 bg-[var(--soft-green)]/45"
+          : "border-destructive/25 bg-[var(--error-soft)]/55",
       )}
     >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-y-0 left-0 w-1",
+          right ? "bg-[var(--green-ink)]" : "bg-destructive",
+        )}
+      />
       <p className="flex items-center gap-1.5 font-semibold">
         {right ? (
           <Check className="size-4 text-[var(--green-ink)]" aria-hidden="true" />
@@ -1102,20 +1122,22 @@ function Result({
             return (
               <li
                 key={group.label}
-                className="grid gap-1.5 text-sm sm:grid-cols-[14rem_1fr_4rem] sm:items-center"
+                className="flex flex-col gap-1.5 text-sm sm:grid sm:grid-cols-[14rem_1fr_4rem] sm:items-center sm:gap-3"
               >
-                <span className="truncate">{group.label}</span>
-                <span className="h-2 overflow-hidden rounded-full bg-muted">
+                <div className="flex items-center justify-between gap-2 sm:contents">
+                  <span className="truncate font-medium sm:font-normal">{group.label}</span>
+                  <span className="text-muted-foreground tabular-nums sm:order-3 sm:text-right">
+                    {group.right}/{group.total}
+                  </span>
+                </div>
+                <span className="h-2 overflow-hidden rounded-full bg-muted sm:order-2">
                   <span
                     className={cn(
-                      "block h-full",
+                      "block h-full rounded-full",
                       pct >= passingGrade ? "bg-[var(--green-ink)]" : "bg-destructive",
                     )}
                     style={{ width: `${pct}%` }}
                   />
-                </span>
-                <span className="text-muted-foreground tabular-nums sm:text-right">
-                  {group.right}/{group.total}
                 </span>
               </li>
             );

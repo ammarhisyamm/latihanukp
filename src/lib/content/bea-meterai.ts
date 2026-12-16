@@ -936,7 +936,7 @@ const content: TopicContent = {
         "a",
         "b"
       ],
-      "section": "pembayaran",
+      "section": "objek-tarif",
       "kind": "kasus",
       "prompt": "Perusahaan menyimpan kontrak elektronik yang ditandatangani para pihak dan ijazah elektronik karyawan yang hanya dipakai sebagai arsip. Bagaimana penggunaan meterai elektronik?",
       "options": [

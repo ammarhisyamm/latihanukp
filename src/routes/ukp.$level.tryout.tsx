@@ -106,7 +106,7 @@ function TryoutPage() {
               to="/ukp/$level/tryout"
               params={{ level }}
               search={{ paket: pack }}
-              className="group flex flex-col gap-3 rounded-xl border bg-card p-5 transition-colors hover:border-primary/50"
+              className="group flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-xs transition-all hover:border-primary/50 hover:shadow-sm"
             >
               <span className={cn("self-start rounded-full px-2.5 py-0.5 text-xs font-semibold", accent[pack])}>
                 {pack.toUpperCase()}

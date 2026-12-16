@@ -110,7 +110,7 @@ function KilatPage() {
       <section
         id="kilat-koreksi"
         aria-labelledby="judul-koreksi"
-        className="scroll-mt-5 rounded-xl border border-destructive/30 bg-[var(--error-soft)] p-4 sm:p-6"
+        className="scroll-mt-20 rounded-xl border border-destructive/30 bg-[var(--error-soft)] p-4 sm:p-6"
       >
         <h2 id="judul-koreksi" className="flex items-center gap-2 text-xl font-semibold">
           <AlertTriangle className="size-5 text-destructive" aria-hidden="true" /> Koreksi infografis yang beredar
@@ -158,7 +158,7 @@ function KilatPage() {
 function TopicCard({ item, level }: { item: KilatTopic; level: UkpLevel }) {
   const tone = tones[item.tone];
   return (
-    <section id={`kilat-${item.topic}`} aria-labelledby={`judul-kilat-${item.topic}`} className="scroll-mt-5">
+    <section id={`kilat-${item.topic}`} aria-labelledby={`judul-kilat-${item.topic}`} className="scroll-mt-20">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 id={`judul-kilat-${item.topic}`} className="flex items-center gap-2.5 text-xl font-semibold">
           <span className={cn("h-6 w-1.5 rounded-full", tone.bar)} aria-hidden="true" />
@@ -231,7 +231,7 @@ function Block({
 
       {block.table && (
         <div className="mt-3 overflow-x-auto rounded-lg border">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[26rem] text-sm sm:min-w-0">
             <thead className="bg-muted text-left">
               <tr>
                 {block.table.head.map((cell, i) => (
