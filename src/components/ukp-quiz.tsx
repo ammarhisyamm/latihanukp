@@ -190,7 +190,47 @@ function Setup({
   onStart: (mode: QuizMode, items: PracticeItem[], seconds?: number) => void;
 }) {
   const [mode, setMode] = useState<QuizMode>(initialMode);
-  const ortax = questions.filter(isOrtaxStyle);
+  const ortax = useMemo(() => questions.filter(isOrtaxStyle), [questions]);
+  const [ortaxTopic, setOrtaxTopic] = useState("");
+  const [ortaxSection, setOrtaxSection] = useState(
+    sections.some((item) => item.id === initialSection) ? initialSection : "",
+  );
+  const ortaxTopics = useMemo(() => {
+    if (slug) return [];
+    const map = new Map<string, { slug: string; title: string; count: number }>();
+    for (const item of ortax) {
+      const entry = map.get(item.topicSlug) ?? { slug: item.topicSlug, title: item.topic, count: 0 };
+      entry.count++;
+      map.set(item.topicSlug, entry);
+    }
+    return [...map.values()];
+  }, [ortax, slug]);
+  const ortaxByTopic = useMemo(
+    () => (ortaxTopic ? ortax.filter((item) => item.topicSlug === ortaxTopic) : ortax),
+    [ortax, ortaxTopic],
+  );
+  const ortaxSections = useMemo(() => {
+    if (!slug && !ortaxTopic) return [];
+    const map = new Map<string, { id: string; title: string; count: number }>();
+    for (const item of ortaxByTopic) {
+      if (!item.section) continue;
+      const entry = map.get(item.section) ?? {
+        id: item.section,
+        title: item.sectionTitle ?? item.section,
+        count: 0,
+      };
+      entry.count++;
+      map.set(item.section, entry);
+    }
+    return [...map.values()];
+  }, [ortaxByTopic, slug, ortaxTopic]);
+  const filteredOrtax = useMemo(
+    () =>
+      ortaxSection && ortaxSections.some((item) => item.id === ortaxSection)
+        ? ortaxByTopic.filter((item) => item.section === ortaxSection)
+        : ortaxByTopic,
+    [ortaxByTopic, ortaxSection, ortaxSections],
+  );
   const [section, setSection] = useState(
     sections.some((item) => item.id === initialSection) ? initialSection : "",
   );
@@ -437,41 +477,129 @@ function Setup({
       {ortax.length > 0 && (
         <section
           aria-labelledby="judul-mirip-ortax"
-          className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5"
+          className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-xs sm:p-5"
         >
           <div>
             <h2 id="judul-mirip-ortax" className="font-semibold">
-              Latihan mirip Ortax · {ortax.length} soal
+              Latihan mirip Ortax · {filteredOrtax.length}
+              {filteredOrtax.length !== ortax.length && ` dari ${ortax.length}`} soal
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Kasus satu paragraf dengan pola tryout Ortax: nama, angka, dan faktanya diubah, pembahasan
-              lengkap dengan dasar hukum. Soal ini juga ikut di latihan dan simulasi biasa.
+              Kasus satu paragraf dengan pola tryout Ortax dan pembahasan lengkap. Bisa dikerjakan
+              campuran maupun difokuskan per topik dan per bagian materi.
             </p>
           </div>
+
+          {!slug && ortaxTopics.length > 1 && (
+            <div className="flex flex-col gap-2">
+              <span className="text-xs font-semibold text-muted-foreground">Pilih topik</span>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  aria-pressed={ortaxTopic === ""}
+                  onClick={() => {
+                    setOrtaxTopic("");
+                    setOrtaxSection("");
+                  }}
+                  className={cn(
+                    "h-8 rounded-full border px-3 text-xs font-medium tabular-nums transition-colors",
+                    ortaxTopic === ""
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "bg-background hover:border-primary/40",
+                  )}
+                >
+                  Semua topik ({ortax.length})
+                </button>
+                {ortaxTopics.map((item) => (
+                  <button
+                    key={item.slug}
+                    type="button"
+                    aria-pressed={ortaxTopic === item.slug}
+                    onClick={() => {
+                      setOrtaxTopic(item.slug);
+                      setOrtaxSection("");
+                    }}
+                    className={cn(
+                      "h-8 rounded-full border px-3 text-xs font-medium tabular-nums transition-colors",
+                      ortaxTopic === item.slug
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "bg-background hover:border-primary/40",
+                    )}
+                  >
+                    {item.title} ({item.count})
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {ortaxSections.length > 1 && (
+            <label className="flex max-w-md min-w-0 flex-col gap-1.5 text-xs font-semibold text-muted-foreground">
+              Pilih bagian materi
+              <select
+                value={ortaxSection}
+                onChange={(event) => setOrtaxSection(event.target.value)}
+                className="h-9 w-full min-w-0 truncate rounded-lg border bg-background px-2.5 text-sm font-normal text-foreground"
+              >
+                <option value="">Semua bagian ({ortaxByTopic.length} soal)</option>
+                {ortaxSections.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.title} ({item.count} soal)
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
           <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              onClick={() => onStart("latihan", pickQuestions(ortax, Math.min(20, ortax.length), !slug))}
-            >
-              Latihan {Math.min(20, ortax.length)} soal
-            </Button>
-            {ortax.length > 20 && (
+            {filteredOrtax.length > 20 ? (
+              <>
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    onStart(
+                      "latihan",
+                      pickQuestions(filteredOrtax, 20, !slug && !ortaxTopic),
+                    )
+                  }
+                >
+                  Latihan 20 soal
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    onStart(
+                      "latihan",
+                      pickQuestions(filteredOrtax, filteredOrtax.length, !slug && !ortaxTopic),
+                    )
+                  }
+                >
+                  Semua {filteredOrtax.length} soal
+                </Button>
+              </>
+            ) : (
               <Button
                 variant="outline"
-                onClick={() => onStart("latihan", pickQuestions(ortax, ortax.length, !slug))}
+                onClick={() =>
+                  onStart(
+                    "latihan",
+                    pickQuestions(filteredOrtax, filteredOrtax.length, !slug && !ortaxTopic),
+                  )
+                }
               >
-                Semua {ortax.length} soal
+                Latihan {filteredOrtax.length} soal
               </Button>
             )}
-            {ortax.length >= 25 && (
+            {filteredOrtax.length >= 10 && (
               <Button
                 variant="outline"
                 onClick={() => {
-                  const items = pickQuestions(ortax, Math.min(50, ortax.length), !slug);
+                  const count = Math.min(50, filteredOrtax.length);
+                  const items = pickQuestions(filteredOrtax, count, !slug && !ortaxTopic);
                   onStart("simulasi", items, items.length * secondsPerQuestion);
                 }}
               >
-                Simulasi {Math.min(50, ortax.length)} soal berwaktu
+                Simulasi {Math.min(50, filteredOrtax.length)} soal berwaktu
               </Button>
             )}
           </div>
