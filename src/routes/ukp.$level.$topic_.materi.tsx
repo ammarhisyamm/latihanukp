@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, ListChecks } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, ChevronDown, ListChecks } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UkpFlashcards } from "@/components/ukp-flashcards";
 import { findUkpTopic, getUkpTopic, isUkpLevel, ukpHead, ukpTopics, type UkpTopicData } from "@/lib/ukp";
@@ -129,9 +129,53 @@ function Summary({
   counts: Map<string, number>;
   onToggle: (id: string, value: boolean) => void;
 }) {
+  const tocList = (
+    <ol className="mt-3 space-y-0.5">
+      {topic.summary.map((section) => (
+        <li key={section.id}>
+          <a
+            href={`#bagian-${section.id}`}
+            className="flex items-start gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted"
+          >
+            <span
+              className={cn(
+                "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border",
+                understood.includes(section.id) &&
+                  "border-[var(--green-ink)] bg-[var(--green-ink)] text-white",
+              )}
+              aria-hidden="true"
+            >
+              {understood.includes(section.id) && <Check className="size-3" />}
+            </span>
+            <span className="leading-snug">{section.title}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+
   return (
     <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_16rem]">
-      <aside className="rounded-xl border bg-card p-4 md:sticky md:top-5 md:col-start-2 md:row-start-1 md:max-h-[calc(100svh-2.5rem)] md:overflow-y-auto">
+      <details className="group rounded-xl border bg-card p-4 md:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold tabular-nums">
+          <span>
+            Daftar bagian · {done}/{topic.summary.length} dipahami
+          </span>
+          <ChevronDown
+            className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full bg-[var(--green-ink)]"
+            style={{ width: `${(done / Math.max(1, topic.summary.length)) * 100}%` }}
+          />
+        </div>
+        {tocList}
+      </details>
+
+      <aside className="hidden rounded-xl border bg-card p-4 md:sticky md:top-20 md:col-start-2 md:row-start-1 md:block md:max-h-[calc(100svh-6rem)] md:overflow-y-auto">
         <p className="text-sm font-semibold tabular-nums">
           {done} dari {topic.summary.length} bagian dipahami
         </p>
@@ -141,28 +185,7 @@ function Summary({
             style={{ width: `${(done / Math.max(1, topic.summary.length)) * 100}%` }}
           />
         </div>
-        <ol className="mt-3 space-y-0.5">
-          {topic.summary.map((section) => (
-            <li key={section.id}>
-              <a
-                href={`#bagian-${section.id}`}
-                className="flex items-start gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted"
-              >
-                <span
-                  className={cn(
-                    "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border",
-                    understood.includes(section.id) &&
-                      "border-[var(--green-ink)] bg-[var(--green-ink)] text-white",
-                  )}
-                  aria-hidden="true"
-                >
-                  {understood.includes(section.id) && <Check className="size-3" />}
-                </span>
-                <span className="leading-snug">{section.title}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
+        {tocList}
       </aside>
 
       <div className="min-w-0 space-y-4 md:col-start-1 md:row-start-1">
@@ -174,7 +197,7 @@ function Summary({
               key={section.id}
               id={`bagian-${section.id}`}
               aria-labelledby={`judul-${section.id}`}
-              className="scroll-mt-5 rounded-xl border bg-card p-4 sm:p-6"
+              className="scroll-mt-20 rounded-xl border bg-card p-4 sm:p-6"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <h2 id={`judul-${section.id}`} className="text-lg font-semibold text-balance">
@@ -197,7 +220,7 @@ function Summary({
               </ul>
               {section.table && (
                 <div className="mt-4 overflow-x-auto rounded-lg border">
-                  <table className="w-full text-sm">
+                  <table className="w-full min-w-[26rem] text-sm sm:min-w-0">
                     <thead className="bg-muted text-left">
                       <tr>
                         {section.table.head.map((cell) => (

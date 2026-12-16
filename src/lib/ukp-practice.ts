@@ -91,6 +91,80 @@ export function isOrtaxStyle(item: Pick<Question, "id">) {
   return item.id.startsWith("ortax-pattern-") || item.id.startsWith("ub-");
 }
 
+/**
+ * Bobot proporsional 8 mata uji untuk Simulasi Resmi UKP Tingkat B (total 100%).
+ * Mengacu pada proporsi pokok bahasan booklet dan kisi-kisi BPPK Tingkat B.
+ */
+export const ukpBExamWeights: Record<string, number> = {
+  "pph-badan": 22,
+  "pph-potong-pungut": 18,
+  kup: 16,
+  ppn: 15,
+  "akuntansi-perpajakan": 12,
+  "pph-orang-pribadi": 7,
+  "pbb-p5l": 6,
+  "bea-meterai": 4,
+};
+
+/**
+ * Pilih soal simulasi ujian dengan bobot proporsional per mata uji (metode sisa terbesar).
+ * Soal yang belum pernah dilihat tetap diprioritaskan di tiap topik dan disebar lintas topik.
+ */
+export function pickWeightedQuestions(
+  pool: PracticeItem[],
+  size: number,
+  weights: Record<string, number>,
+): PracticeItem[] {
+  const unique = [...new Map(pool.map((question) => [question.id, question])).values()];
+  const target = Math.min(size, unique.length);
+  if (target <= 0) return [];
+
+  const byTopic = new Map<string, PracticeItem[]>();
+  for (const item of unique) {
+    const list = byTopic.get(item.topicSlug) ?? [];
+    list.push(item);
+    byTopic.set(item.topicSlug, list);
+  }
+
+  const topics = [...byTopic.keys()];
+  const totalWeight = topics.reduce((sum, slug) => sum + (weights[slug] ?? 1), 0);
+  const quotas = new Map<string, number>();
+  const remainders: { slug: string; frac: number }[] = [];
+  let assigned = 0;
+
+  for (const slug of topics) {
+    const exact = (target * (weights[slug] ?? 1)) / totalWeight;
+    const available = byTopic.get(slug)!.length;
+    const base = Math.min(available, Math.floor(exact));
+    quotas.set(slug, base);
+    assigned += base;
+    remainders.push({ slug, frac: exact - Math.floor(exact) });
+  }
+
+  remainders.sort((a, b) => b.frac - a.frac);
+  let remaining = target - assigned;
+  while (remaining > 0) {
+    let progressed = false;
+    for (const { slug } of remainders) {
+      if (remaining <= 0) break;
+      const current = quotas.get(slug)!;
+      if (current < byTopic.get(slug)!.length) {
+        quotas.set(slug, current + 1);
+        remaining--;
+        progressed = true;
+      }
+    }
+    if (!progressed) break;
+  }
+
+  const chosen: PracticeItem[] = [];
+  for (const slug of topics) {
+    const count = quotas.get(slug) ?? 0;
+    if (count > 0) chosen.push(...pickQuestions(byTopic.get(slug)!, count, false));
+  }
+  return spread(chosen, (item) => item.topicSlug);
+}
+
 /** Acak pilihan dan sesuaikan indeks jawaban, kecuali pada soal asli. */
 export function withShuffledOptions<T extends Question>(item: T): T {
   if (item.originalSource) return item;

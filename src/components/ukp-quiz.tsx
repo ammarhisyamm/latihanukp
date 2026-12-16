@@ -10,11 +10,13 @@ import {
   Clock,
   Flag,
   GraduationCap,
+  LayoutGrid,
   ListChecks,
   RotateCcw,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { UkpCalculator } from "@/components/ukp-calculator";
 import { cn } from "@/lib/utils";
 import type { QuestionKind, UkpLevel } from "@/lib/ukp";
 import {
@@ -22,9 +24,11 @@ import {
   isOrtaxStyle,
   loadReview,
   pickQuestions,
+  pickWeightedQuestions,
   recordAnswer,
   rememberQuestion,
   saveResult,
+  ukpBExamWeights,
   withShuffledOptions,
   type PracticeItem,
   type ReviewHistory,
@@ -39,11 +43,23 @@ const kindLabel: Record<QuestionKind, string> = {
   kasus: "Kasus",
 };
 const passingGrade = 60;
-const defaultSecondsPerQuestion = 120;
+/** Durasi resmi CAT UKP BPPK: 180 menit untuk 100 soal (108 detik/soal). */
+const defaultSecondsPerQuestion = 108;
 
 function perQuestionLabel(seconds: number) {
   return `${(seconds / 60).toLocaleString("id-ID", { maximumFractionDigits: 2 })} menit`;
 }
+
+const blueprintLabels: [string, string, number][] = [
+  ["pph-badan", "PPh Badan", ukpBExamWeights["pph-badan"]!],
+  ["pph-potong-pungut", "Potput", ukpBExamWeights["pph-potong-pungut"]!],
+  ["kup", "KUP/PPSP", ukpBExamWeights["kup"]!],
+  ["ppn", "PPN", ukpBExamWeights["ppn"]!],
+  ["akuntansi-perpajakan", "Akuntansi", ukpBExamWeights["akuntansi-perpajakan"]!],
+  ["pph-orang-pribadi", "PPh OP", ukpBExamWeights["pph-orang-pribadi"]!],
+  ["pbb-p5l", "PBB-P5L", ukpBExamWeights["pbb-p5l"]!],
+  ["bea-meterai", "Meterai", ukpBExamWeights["bea-meterai"]!],
+];
 
 type SectionOption = { id: string; title: string };
 
@@ -179,7 +195,10 @@ function Setup({
     sections.some((item) => item.id === initialSection) ? initialSection : "",
   );
   const [kinds, setKinds] = useState<QuestionKind[]>([]);
-  const [size, setSize] = useState(initialSize ?? (mode === "simulasi" ? 50 : 10));
+  const isMixedB = level === "b" && !slug;
+  const [size, setSize] = useState(
+    initialSize ?? (mode === "simulasi" ? (isMixedB ? 100 : 50) : 10),
+  );
   const due = dueQuestions(questions, review, questions.length);
   const attempted = questions.filter((item) => review[item.id]).length;
   const mastered = questions.filter((item) => review[item.id]?.streak === 3).length;
@@ -194,13 +213,16 @@ function Setup({
 
   function chooseMode(next: QuizMode) {
     setMode(next);
-    setSize(next === "simulasi" ? 50 : 10);
+    setSize(next === "simulasi" ? (isMixedB ? 100 : 50) : 10);
   }
 
   function begin() {
     if (mode === "hitung") return drill && onStart("hitung", pickQuestions(drill(), 20, !slug));
     if (mode === "ulang") return onStart("ulang", due.slice(0, 20));
-    const items = pickQuestions(pool, size, !slug);
+    const useWeightedB = mode === "simulasi" && isMixedB && !kinds.length;
+    const items = useWeightedB
+      ? pickWeightedQuestions(pool, size, ukpBExamWeights)
+      : pickQuestions(pool, size, !slug);
     onStart(mode, items, mode === "simulasi" ? items.length * secondsPerQuestion : undefined);
   }
 
@@ -220,8 +242,10 @@ function Setup({
     {
       id: "simulasi",
       icon: <GraduationCap aria-hidden="true" />,
-      label: "Simulasi ujian",
-      text: `Waktu berjalan ${perQuestionLabel(secondsPerQuestion)} per soal. Pembahasan muncul setelah selesai. Batas lulus ${passingGrade}.`,
+      label: isMixedB ? "Simulasi CAT UKP B" : "Simulasi ujian",
+      text: isMixedB
+        ? `Format resmi 100 soal · 180 menit · bobot proporsional 8 mata uji. Batas lulus ${passingGrade}.`
+        : `Waktu berjalan ${perQuestionLabel(secondsPerQuestion)} per soal. Pembahasan muncul setelah selesai. Batas lulus ${passingGrade}.`,
     },
     {
       id: "ulang",
@@ -371,6 +395,25 @@ function Setup({
         </div>
       )}
 
+      {mode === "simulasi" && isMixedB && !kinds.length && (
+        <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
+          <p className="font-semibold text-foreground">
+            Proporsi 8 mata uji Simulasi CAT UKP Tingkat B
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Soal ditarik proporsional mengikuti komposisi kisi-kisi BPPK dan booklet Tingkat B,
+            dilengkapi kalkulator bantu hitung di layar.
+          </p>
+          <ul className="mt-2.5 flex flex-wrap gap-1.5 text-xs tabular-nums">
+            {blueprintLabels.map(([id, label, pct]) => (
+              <li key={id} className="rounded-full border bg-card px-2.5 py-1">
+                {label} <span className="font-semibold text-primary">{pct}%</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center gap-3">
         <Button
           size="lg"
@@ -482,6 +525,8 @@ function Runner({
   const now = useNow(true);
   const heading = useRef<HTMLHeadingElement>(null);
   const [confirming, setConfirming] = useState(false);
+  const [showCalc, setShowCalc] = useState(false);
+  const [showMobileNav, setShowMobileNav] = useState(false);
   const current = run.items[run.index]!;
   const answer = run.answers[run.index];
   const checked = run.checked[run.index]!;
@@ -510,6 +555,7 @@ function Runner({
   function go(index: number) {
     if (index < 0 || index >= run.items.length) return;
     setConfirming(false);
+    setShowMobileNav(false);
     update({ index });
   }
   function check() {
@@ -574,21 +620,42 @@ function Runner({
             {" · "}
             {exam ? "Simulasi" : run.mode === "hitung" ? "Drill hitung" : title}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {remaining !== undefined && (
               <span
                 role="timer"
                 aria-label="Sisa waktu"
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold tabular-nums",
+                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-sm font-semibold tabular-nums sm:px-3",
                   remaining < 300 && "border-destructive text-destructive",
                 )}
               >
                 <Clock className="size-4" aria-hidden="true" /> {clock(remaining)}
               </span>
             )}
+            <Button
+              variant={showCalc ? "secondary" : "outline"}
+              size="sm"
+              aria-pressed={showCalc}
+              onClick={() => setShowCalc((v) => !v)}
+            >
+              <Calculator aria-hidden="true" />
+              <span className="hidden sm:inline">Kalkulator</span>
+            </Button>
+            <Button
+              variant={showMobileNav ? "secondary" : "outline"}
+              size="sm"
+              aria-expanded={showMobileNav}
+              onClick={() => setShowMobileNav((v) => !v)}
+              className="lg:hidden"
+            >
+              <LayoutGrid aria-hidden="true" />
+              <span className="tabular-nums">
+                {exam ? answered : run.checked.filter(Boolean).length}/{run.items.length}
+              </span>
+            </Button>
             <Button variant="ghost" size="sm" onClick={onQuit}>
-              <X aria-hidden="true" /> Keluar
+              <X aria-hidden="true" /> <span className="hidden sm:inline">Keluar</span>
             </Button>
           </div>
         </div>
@@ -600,6 +667,52 @@ function Runner({
             }}
           />
         </div>
+
+        {showMobileNav && (
+          <div className="rounded-xl border bg-muted/40 p-3 lg:hidden">
+            <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground tabular-nums">
+              <span className="font-semibold text-foreground">Pindah nomor soal</span>
+              <span>
+                {exam ? `${answered} dijawab` : `${run.checked.filter(Boolean).length} diperiksa`} /{" "}
+                {run.items.length}
+              </span>
+            </div>
+            <ol className="grid max-h-48 grid-cols-6 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-10">
+              {run.items.map((item, i) => {
+                const state = status(i);
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => go(i)}
+                      aria-label={`Soal ${i + 1}`}
+                      aria-current={state === "current" ? "step" : undefined}
+                      className={cn(
+                        "flex aspect-square w-full items-center justify-center rounded-md border bg-card text-xs font-medium tabular-nums",
+                        state === "current" && "border-primary ring-2 ring-primary",
+                        state === "done" && "border-primary bg-primary text-primary-foreground",
+                        state === "flag" &&
+                          "border-[var(--orange-ink)] bg-[var(--brand-orange-soft)] text-[var(--orange-ink)]",
+                        state === "right" &&
+                          "border-[var(--green-ink)] bg-[var(--soft-green)] text-[var(--green-ink)]",
+                        state === "wrong" &&
+                          "border-destructive bg-[var(--error-soft)] text-destructive",
+                      )}
+                    >
+                      {i + 1}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        )}
+
+        {showCalc && (
+          <div className="max-w-xs">
+            <UkpCalculator onClose={() => setShowCalc(false)} />
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-2 text-xs">
           <span className="rounded-full bg-muted px-2.5 py-1 font-medium">
@@ -615,7 +728,7 @@ function Runner({
           id="ukp-question"
           ref={heading}
           tabIndex={-1}
-          className="whitespace-pre-line text-lg leading-relaxed font-semibold text-pretty outline-none sm:text-xl"
+          className="break-words whitespace-pre-line text-base leading-relaxed font-semibold text-pretty tabular-nums outline-none sm:text-xl"
         >
           {current.prompt}
         </h2>
@@ -659,7 +772,7 @@ function Runner({
                     letters[i]
                   )}
                 </span>
-                <span className="pt-0.5">{option}</span>
+                <span className="min-w-0 break-words pt-0.5">{option}</span>
               </button>
             );
           })}
@@ -689,13 +802,14 @@ function Runner({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-          <div className="flex gap-2">
+        <div className="flex flex-col-reverse gap-2.5 border-t pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="grid grid-cols-2 gap-2 sm:flex">
             <Button
               variant="outline"
               size="lg"
               onClick={() => go(run.index - 1)}
               disabled={run.index === 0}
+              className={cn(!exam && "col-span-2", "w-full sm:w-auto")}
             >
               <ArrowLeft aria-hidden="true" /> Sebelumnya
             </Button>
@@ -706,6 +820,7 @@ function Runner({
                 aria-pressed={run.flagged[run.index]}
                 onClick={toggleFlag}
                 className={cn(
+                  "w-full sm:w-auto",
                   run.flagged[run.index] && "border-[var(--orange-ink)] text-[var(--orange-ink)]",
                 )}
               >
@@ -714,11 +829,16 @@ function Runner({
             )}
           </div>
           {!exam && !checked ? (
-            <Button size="lg" onClick={check} disabled={answer === undefined}>
+            <Button
+              size="lg"
+              onClick={check}
+              disabled={answer === undefined}
+              className="w-full sm:w-auto"
+            >
               Periksa jawaban
             </Button>
           ) : (
-            <Button size="lg" onClick={next}>
+            <Button size="lg" onClick={next} className="w-full sm:w-auto">
               {last ? (exam ? "Kumpulkan" : "Lihat hasil") : "Berikutnya"}
               <ArrowRight aria-hidden="true" />
             </Button>
@@ -730,13 +850,13 @@ function Runner({
         </p>
       </section>
 
-      <aside className="rounded-xl border bg-card p-4 lg:sticky lg:top-5">
+      <aside className="rounded-xl border bg-card p-4 lg:sticky lg:top-20">
         <h2 className="mb-1 text-sm font-semibold">Navigasi soal</h2>
         <p className="mb-3 text-xs text-muted-foreground tabular-nums">
           {exam ? `${answered} dijawab` : `${run.checked.filter(Boolean).length} diperiksa`} dari{" "}
           {run.items.length}
         </p>
-        <ol className="grid grid-cols-8 gap-1.5 sm:grid-cols-10 lg:grid-cols-5">
+        <ol className="grid max-h-[52vh] grid-cols-6 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-10 lg:grid-cols-5">
           {run.items.map((item, i) => {
             const state = status(i);
             return (
@@ -926,10 +1046,10 @@ function Result({
 
   return (
     <div className="flex flex-col gap-5">
-      <section className="grid gap-5 rounded-xl border bg-card p-5 sm:p-7 md:grid-cols-[auto_1fr]">
+      <section className="grid gap-5 rounded-xl border bg-card p-5 text-center sm:p-7 md:grid-cols-[auto_1fr] md:text-left">
         <div
           className={cn(
-            "flex size-32 flex-col items-center justify-center rounded-full border-8 tabular-nums",
+            "mx-auto flex size-32 flex-col items-center justify-center rounded-full border-8 tabular-nums md:mx-0",
             score >= passingGrade ? "border-[var(--green-ink)]" : "border-destructive",
           )}
         >
@@ -952,7 +1072,7 @@ function Result({
             Waktu {clock(seconds)} · {rows.filter((row) => row.chosen === undefined).length} tidak
             dijawab
           </p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-2 flex flex-wrap justify-center gap-2 md:justify-start">
             <Button
               size="lg"
               onClick={() => onRetryWrong(wrong.map((row) => row.item))}
@@ -1008,7 +1128,7 @@ function Result({
           <h2 id="ukp-review" className="font-semibold">
             Pembahasan
           </h2>
-          <div className="flex gap-1 rounded-lg bg-muted p-1 text-sm" role="tablist">
+          <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1 text-sm" role="tablist">
             {(
               [
                 ["salah", `Salah (${wrong.length})`],

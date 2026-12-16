@@ -106,6 +106,18 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
           {topics.length} topik · {totalQuestions} soal kurasi · {totalCards} kartu hafalan. Baca
           rangkuman, hafalkan angka penting, lalu uji diri dengan latihan atau simulasi.
         </p>
+        {level === "b" && (
+          <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted-foreground tabular-nums">
+            <span className="rounded-full border bg-card px-3 py-1 font-medium text-foreground">
+              Format CAT UKP B: 100 soal PG
+            </span>
+            <span className="rounded-full border bg-card px-3 py-1">Durasi 180 menit (3 jam)</span>
+            <span className="rounded-full border bg-card px-3 py-1">Batas lulus 60</span>
+            <span className="rounded-full border bg-card px-3 py-1">
+              8 mata uji proporsional · Coretax & PMK terbaru
+            </span>
+          </div>
+        )}
       </header>
 
       <section aria-label="Mulai latihan" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -113,8 +125,12 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
           to="simulasi"
           level={level}
           icon={<GraduationCap />}
-          title="Simulasi ujian"
-          text="Semua topik, berwaktu, pembahasan di akhir."
+          title={level === "b" ? "Simulasi CAT UKP B" : "Simulasi ujian"}
+          text={
+            level === "b"
+              ? "100 soal proporsional 8 mata uji, 180 menit, nilai lulus 60."
+              : "Semua topik, berwaktu, pembahasan di akhir."
+          }
           primary
         />
         <Action
@@ -190,7 +206,7 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
                   <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                     {topic.description}
                   </p>
-                  <div className="mt-3 grid max-w-lg grid-cols-2 gap-3 text-xs text-muted-foreground tabular-nums">
+                  <div className="mt-3 grid max-w-lg grid-cols-1 gap-2.5 text-xs text-muted-foreground tabular-nums sm:grid-cols-2 sm:gap-3">
                     <Meter label="Rangkuman dipahami" value={read} total={topic.summary.length} />
                     <Meter
                       label={`Soal dikuasai · ${attempted} dijawab`}
@@ -217,8 +233,8 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
                     </p>
                   )}
                 </div>
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  <Button size="lg" variant="outline" asChild>
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:flex-wrap">
+                  <Button size="lg" variant="outline" asChild className="w-full sm:w-auto">
                     <Link
                       to="/ukp/$level/$topic/materi"
                       params={{ level, topic: topic.slug }}
@@ -227,7 +243,7 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
                       <BookOpen aria-hidden="true" /> Rangkuman
                     </Link>
                   </Button>
-                  <Button size="lg" variant="outline" asChild>
+                  <Button size="lg" variant="outline" asChild className="w-full sm:w-auto">
                     <Link
                       to="/ukp/$level/$topic/materi"
                       params={{ level, topic: topic.slug }}
@@ -237,7 +253,7 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
                       <Layers aria-hidden="true" /> Hafalan
                     </Link>
                   </Button>
-                  <Button size="lg" asChild>
+                  <Button size="lg" asChild className="col-span-2 w-full sm:col-span-1 sm:w-auto">
                     <Link
                       to="/ukp/$level/$topic"
                       params={{ level, topic: topic.slug }}

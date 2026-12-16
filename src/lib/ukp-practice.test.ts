@@ -5,10 +5,12 @@ import {
   isOrtaxStyle,
   loadReview,
   pickQuestions,
+  pickWeightedQuestions,
   recordAnswer,
   rememberQuestion,
   loadUnderstood,
   setUnderstood,
+  ukpBExamWeights,
   withShuffledOptions,
   type PracticeItem,
 } from "./ukp-practice";
@@ -83,5 +85,18 @@ describe("latihan UKP", () => {
     expect(loadUnderstood("b")).toEqual([]);
     setUnderstood("a", "objek", false);
     expect(loadUnderstood("a")).toEqual([]);
+  });
+
+  it("menyusun simulasi 100 soal Tingkat B sesuai bobot proporsional 8 mata uji", () => {
+    const set = pickWeightedQuestions(levelPool("b"), 100, ukpBExamWeights);
+    expect(set).toHaveLength(100);
+    expect(new Set(set.map((item) => item.id)).size).toBe(100);
+    const counts = Object.fromEntries(
+      Object.keys(ukpBExamWeights).map((slug) => [
+        slug,
+        set.filter((item) => item.topicSlug === slug).length,
+      ]),
+    );
+    expect(counts).toEqual(ukpBExamWeights);
   });
 });

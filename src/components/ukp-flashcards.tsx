@@ -60,13 +60,13 @@ export function UkpFlashcards({ cards, sections }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex min-w-0 items-center gap-2 text-sm">
-          <span className="font-semibold">Bagian</span>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <label className="flex w-full min-w-0 items-center gap-2 text-sm sm:w-auto">
+          <span className="shrink-0 font-semibold">Bagian</span>
           <select
             value={section}
             onChange={(event) => setSection(event.target.value)}
-            className="h-9 w-full max-w-64 min-w-0 truncate rounded-lg border bg-background px-2"
+            className="h-9 min-w-0 flex-1 truncate rounded-lg border bg-background px-2 sm:max-w-64"
           >
             <option value="">Semua ({cards.length})</option>
             {sections
@@ -133,17 +133,22 @@ export function UkpFlashcards({ cards, sections }: Props) {
               <span className="text-xs text-muted-foreground">Klik atau tekan spasi untuk membalik</span>
             )}
           </button>
-          <div className="flex justify-center gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:justify-center">
             <Button
               size="lg"
               variant="outline"
               disabled={!flipped}
               onClick={() => grade(false)}
-              className="min-w-36 border-destructive/40 text-destructive"
+              className="w-full border-destructive/40 text-destructive sm:w-auto sm:min-w-36"
             >
               <X aria-hidden="true" /> Belum hafal
             </Button>
-            <Button size="lg" disabled={!flipped} onClick={() => grade(true)} className="min-w-36">
+            <Button
+              size="lg"
+              disabled={!flipped}
+              onClick={() => grade(true)}
+              className="w-full sm:w-auto sm:min-w-36"
+            >
               <Check aria-hidden="true" /> Sudah hafal
             </Button>
           </div>

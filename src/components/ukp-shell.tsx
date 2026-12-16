@@ -11,39 +11,49 @@ export function UkpShell({ children }: { children: ReactNode }) {
       >
         Lewati ke materi
       </a>
-      <header className="border-b bg-card">
-        <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-8">
-          <Link to="/ukp" className="inline-flex items-center gap-2 font-semibold">
+      <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur-sm">
+        <div className="mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-2 px-4 py-2 sm:min-h-16 sm:px-8 sm:py-3">
+          <Link to="/ukp" className="inline-flex shrink-0 items-center gap-2 font-semibold">
             <BookOpen className="size-5 text-primary" aria-hidden="true" />
-            Belajar UKP
+            <span>Belajar UKP</span>
           </Link>
-          <nav aria-label="Tingkat UKP" className="flex gap-1 text-sm">
+          <nav aria-label="Navigasi utama" className="flex items-center gap-1 text-sm">
             {(["a", "b"] as const).map((level) => (
               <Link
                 key={level}
                 to="/ukp/$level"
                 params={{ level }}
                 activeOptions={{ exact: false }}
-                className="rounded-md px-2.5 py-2 text-muted-foreground hover:bg-muted"
+                className="rounded-md px-2.5 py-2 whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 activeProps={{ className: "bg-muted font-semibold text-foreground" }}
               >
                 Tingkat {level.toUpperCase()}
               </Link>
             ))}
+            <Link
+              to="/ukp/rujukan"
+              className="rounded-md px-2.5 py-2 whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              activeProps={{ className: "bg-muted font-semibold text-foreground" }}
+            >
+              Rujukan
+            </Link>
           </nav>
         </div>
       </header>
       <main
         id="ukp-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-8 sm:py-12"
+        className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-8 sm:py-10"
       >
         {children}
       </main>
-      <footer className="border-t">
-        <p className="mx-auto max-w-5xl px-4 py-5 text-sm text-muted-foreground sm:px-8">
-          Rujukan materi · Booklet UKP Tingkat A dan B, Oktober 2026
-        </p>
+      <footer className="border-t bg-card/60">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-sm text-muted-foreground sm:px-8">
+          <p>Rujukan materi · Booklet UKP Tingkat A dan B, Oktober 2026</p>
+          <Link to="/ukp/rujukan" className="text-primary underline underline-offset-4">
+            Kisi-kisi & sumber aturan
+          </Link>
+        </div>
       </footer>
     </div>
   );
