@@ -84,19 +84,22 @@ function KilatPage() {
             </Button>
           </div>
         </div>
-        <nav aria-label="Lompat ke topik" className="flex gap-1.5 overflow-x-auto border-t bg-card/70 px-5 py-3 sm:px-7">
+        <nav aria-label="Lompat ke topik" className="flex gap-2 overflow-x-auto border-t bg-card/70 px-5 py-3 sm:px-7">
           {topics.map((item) => (
             <a
               key={item.topic}
               href={`#kilat-${item.topic}`}
-              className={cn("shrink-0 rounded-full px-3 py-1 text-sm font-medium", tones[item.tone].chip)}
+              className={cn(
+                "inline-flex h-8 shrink-0 items-center rounded-full px-3 text-xs leading-none font-medium transition-opacity hover:opacity-85",
+                tones[item.tone].chip,
+              )}
             >
               {ukpTopics[item.topic].short}
             </a>
           ))}
           <a
             href="#kilat-koreksi"
-            className="shrink-0 rounded-full bg-[var(--error-soft)] px-3 py-1 text-sm font-medium text-destructive"
+            className="inline-flex h-8 shrink-0 items-center rounded-full bg-[var(--error-soft)] px-3 text-xs leading-none font-medium text-destructive transition-opacity hover:opacity-85"
           >
             Koreksi infografis · {corrections.length}
           </a>
@@ -197,7 +200,7 @@ function Block({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h3 className="font-semibold text-balance">{block.title}</h3>
         {block.hot && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--error-soft)] px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-destructive">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--error-soft)] px-2.5 py-1 text-xs leading-none font-semibold whitespace-nowrap text-destructive">
             <Flame className="size-3.5" aria-hidden="true" /> Sering keluar
           </span>
         )}

@@ -108,7 +108,12 @@ function TryoutPage() {
               search={{ paket: pack }}
               className="group flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-xs transition-all hover:border-primary/50 hover:shadow-sm"
             >
-              <span className={cn("self-start rounded-full px-2.5 py-0.5 text-xs font-semibold", accent[pack])}>
+              <span
+                className={cn(
+                  "inline-flex self-start items-center rounded-full px-2.5 py-1 text-[11px] leading-none font-semibold tracking-wide",
+                  accent[pack],
+                )}
+              >
                 {pack.toUpperCase()}
               </span>
               <span className="text-lg font-semibold">{tryoutInfo[pack].title}</span>

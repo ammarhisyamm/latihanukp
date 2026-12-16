@@ -49,18 +49,19 @@ export function rememberQuestion(id: string) {
   write(storageKey, [...history, id].slice(-3000));
 }
 
-/** Susun bergiliran antarkelompok supaya satu konsep tidak muncul berdekatan. */
-function spread<T>(items: T[], key: (item: T) => string): T[] {
+/** Susun bergiliran antarkelompok secara acak supaya satu konsep tidak berdekatan dan urutan selalu segar. */
+function spread<T>(items: T[], key: (item: T) => string, random: () => number = Math.random): T[] {
   const groups = new Map<string, T[]>();
   for (const item of items) {
     const group = groups.get(key(item)) ?? [];
     group.push(item);
     groups.set(key(item), group);
   }
-  const rounds = Math.max(0, ...Array.from(groups.values(), (group) => group.length));
+  const groupList = shuffled([...groups.values()], random);
+  const rounds = Math.max(0, ...groupList.map((group) => group.length));
   const result: T[] = [];
   for (let i = 0; i < rounds; i++) {
-    for (const group of groups.values()) {
+    for (const group of shuffled(groupList, random)) {
       const item = group[i];
       if (item) result.push(item);
     }
@@ -69,8 +70,8 @@ function spread<T>(items: T[], key: (item: T) => string): T[] {
 }
 
 /**
- * Pilih soal: yang belum pernah dilihat lebih dulu, lalu yang paling lama tidak dilihat.
- * Soal disebar per bagian (dan per topik bila campuran) agar tidak beruntun satu konsep.
+ * Pilih soal: yang belum pernah dilihat lebih dulu, lalu yang paling lama tidak dilihat,
+ * dengan pengacakan ulang di tiap sesi supaya urutan dan kombinasi soal tidak sama terus.
  */
 export function pickQuestions(pool: PracticeItem[], size: number, balanceTopics: boolean) {
   const recency = new Map(loadHistory().map((id, index) => [id, index]));
@@ -79,11 +80,22 @@ export function pickQuestions(pool: PracticeItem[], size: number, balanceTopics:
   const seen: PracticeItem[] = [];
   for (const item of unique) (recency.has(item.id) ? seen : unseen).push(item);
   seen.sort((a, b) => recency.get(a.id)! - recency.get(b.id)!);
+
   const diversify = (items: PracticeItem[]) => {
     const bySection = spread(items, (item) => item.family ?? item.section ?? item.topicSlug);
     return balanceTopics ? spread(bySection, (item) => item.topicSlug) : bySection;
   };
-  return [...diversify(shuffled(unseen)), ...diversify(seen)].slice(0, size);
+
+  const fromUnseen = diversify(shuffled(unseen));
+  const needFromSeen = Math.max(0, size - fromUnseen.length);
+  if (needFromSeen === 0) return fromUnseen.slice(0, size);
+
+  // Ambil kandidat terlama dengan sedikit ruang ekstra lalu acak agar tidak mengulang urutan yang persis sama.
+  const windowSize = Math.min(seen.length, Math.max(needFromSeen * 2, needFromSeen + 6));
+  const oldestSeen = shuffled(seen.slice(0, windowSize));
+  const restSeen = shuffled(seen.slice(windowSize));
+  const selected = [...fromUnseen, ...diversify([...oldestSeen, ...restSeen])].slice(0, size);
+  return diversify(shuffled(selected));
 }
 
 /** Soal latihan mirip Ortax: kasus lanjutan pola Ortax dan paket kasus mirip ujian UKP B. */
@@ -158,7 +170,7 @@ export function pickWeightedQuestions(
   }
 
   const chosen: PracticeItem[] = [];
-  for (const slug of topics) {
+  for (const slug of shuffled(topics)) {
     const count = quotas.get(slug) ?? 0;
     if (count > 0) chosen.push(...pickQuestions(byTopic.get(slug)!, count, false));
   }

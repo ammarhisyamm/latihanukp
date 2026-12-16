@@ -190,8 +190,20 @@ function Setup({
   onStart: (mode: QuizMode, items: PracticeItem[], seconds?: number) => void;
 }) {
   const [mode, setMode] = useState<QuizMode>(initialMode);
+  const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
+  const availableTopics = useMemo(() => {
+    if (slug) return [];
+    const map = new Map<string, { slug: string; title: string; count: number }>();
+    for (const item of questions) {
+      const entry = map.get(item.topicSlug) ?? { slug: item.topicSlug, title: item.topic, count: 0 };
+      entry.count++;
+      map.set(item.topicSlug, entry);
+    }
+    return [...map.values()];
+  }, [questions, slug]);
+
   const ortax = useMemo(() => questions.filter(isOrtaxStyle), [questions]);
-  const [ortaxTopic, setOrtaxTopic] = useState("");
+  const [ortaxSelectedTopics, setOrtaxSelectedTopics] = useState<string[]>([]);
   const [ortaxSection, setOrtaxSection] = useState(
     sections.some((item) => item.id === initialSection) ? initialSection : "",
   );
@@ -206,11 +218,14 @@ function Setup({
     return [...map.values()];
   }, [ortax, slug]);
   const ortaxByTopic = useMemo(
-    () => (ortaxTopic ? ortax.filter((item) => item.topicSlug === ortaxTopic) : ortax),
-    [ortax, ortaxTopic],
+    () =>
+      ortaxSelectedTopics.length
+        ? ortax.filter((item) => ortaxSelectedTopics.includes(item.topicSlug))
+        : ortax,
+    [ortax, ortaxSelectedTopics],
   );
   const ortaxSections = useMemo(() => {
-    if (!slug && !ortaxTopic) return [];
+    if (!slug && ortaxSelectedTopics.length !== 1) return [];
     const map = new Map<string, { id: string; title: string; count: number }>();
     for (const item of ortaxByTopic) {
       if (!item.section) continue;
@@ -223,7 +238,7 @@ function Setup({
       map.set(item.section, entry);
     }
     return [...map.values()];
-  }, [ortaxByTopic, slug, ortaxTopic]);
+  }, [ortaxByTopic, slug, ortaxSelectedTopics.length]);
   const filteredOrtax = useMemo(
     () =>
       ortaxSection && ortaxSections.some((item) => item.id === ortaxSection)
@@ -245,7 +260,9 @@ function Setup({
 
   const filtered = questions.filter(
     (item) =>
-      (!section || item.section === section) && (!kinds.length || kinds.includes(item.kind)),
+      (!selectedTopics.length || selectedTopics.includes(item.topicSlug)) &&
+      (!section || item.section === section) &&
+      (!kinds.length || kinds.includes(item.kind)),
   );
   const pool = mode === "ulang" ? due : filtered;
   const sizes = mode === "simulasi" ? [25, 50, 100] : [10, 20, 40];
@@ -256,13 +273,28 @@ function Setup({
     setSize(next === "simulasi" ? (isMixedB ? 100 : 50) : 10);
   }
 
+  function toggleTopic(target: string) {
+    setSelectedTopics((prev) =>
+      prev.includes(target) ? prev.filter((item) => item !== target) : [...prev, target],
+    );
+  }
+
+  function toggleOrtaxTopic(target: string) {
+    setOrtaxSelectedTopics((prev) =>
+      prev.includes(target) ? prev.filter((item) => item !== target) : [...prev, target],
+    );
+    setOrtaxSection("");
+  }
+
   function begin() {
     if (mode === "hitung") return drill && onStart("hitung", pickQuestions(drill(), 20, !slug));
     if (mode === "ulang") return onStart("ulang", due.slice(0, 20));
-    const useWeightedB = mode === "simulasi" && isMixedB && !kinds.length;
+    const useWeightedB =
+      mode === "simulasi" && isMixedB && !kinds.length && !selectedTopics.length;
+    const balance = !slug && selectedTopics.length !== 1;
     const items = useWeightedB
       ? pickWeightedQuestions(pool, size, ukpBExamWeights)
-      : pickQuestions(pool, size, !slug);
+      : pickQuestions(pool, size, balance);
     onStart(mode, items, mode === "simulasi" ? items.length * secondsPerQuestion : undefined);
   }
 
@@ -362,82 +394,152 @@ function Setup({
       </fieldset>
 
       {(mode === "latihan" || mode === "simulasi") && (
-        <div className="grid gap-5 rounded-xl border bg-card p-4 sm:p-6 md:grid-cols-3">
-          {sections.length > 0 && (
-            <label className="flex min-w-0 flex-col gap-2 text-sm font-semibold">
-              Bagian materi
-              <select
-                value={section}
-                onChange={(event) => setSection(event.target.value)}
-                className="h-10 w-full min-w-0 truncate rounded-lg border bg-background px-2 font-normal"
-              >
-                <option value="">Semua bagian ({questions.length})</option>
-                {sections.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.title} ({questions.filter((q) => q.section === item.id).length})
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-semibold">Jenis soal</legend>
-            <div className="flex flex-wrap gap-2">
-              {(Object.keys(kindLabel) as QuestionKind[]).map((kind) => {
-                const on = kinds.includes(kind);
-                return (
-                  <button
-                    key={kind}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() =>
-                      setKinds(on ? kinds.filter((item) => item !== kind) : [...kinds, kind])
-                    }
-                    className={cn(
-                      "h-9 rounded-full border px-3 text-sm",
-                      on ? "border-primary bg-primary text-primary-foreground" : "bg-background",
-                    )}
-                  >
-                    {kindLabel[kind]}
-                  </button>
-                );
-              })}
-            </div>
-            <span className="text-xs text-muted-foreground">
-              {kinds.length ? "Hanya jenis yang dipilih" : "Semua jenis"}
-            </span>
-          </fieldset>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-semibold">Jumlah soal</legend>
-            <div className="flex flex-wrap gap-2">
-              {sizes.map((value) => (
+        <div className="flex flex-col gap-5 rounded-xl border bg-card p-4 shadow-xs sm:p-6">
+          {!slug && availableTopics.length > 1 && (
+            <fieldset className="flex flex-col gap-2.5 border-b pb-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <legend className="text-sm font-semibold">Pilih topik</legend>
+                <span className="text-xs text-muted-foreground">
+                  {selectedTopics.length
+                    ? `${selectedTopics.length} topik dipilih · bisa pilih lebih dari satu`
+                    : "Semua topik (klik untuk fokus topik tertentu)"}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
                 <button
-                  key={value}
                   type="button"
-                  aria-pressed={size === value}
-                  onClick={() => setSize(value)}
+                  aria-pressed={selectedTopics.length === 0}
+                  onClick={() => setSelectedTopics([])}
                   className={cn(
-                    "h-9 min-w-12 rounded-full border px-3 text-sm tabular-nums",
-                    size === value
+                    "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs leading-none font-medium transition-colors sm:text-[13px]",
+                    selectedTopics.length === 0
                       ? "border-primary bg-primary text-primary-foreground"
-                      : "bg-background",
+                      : "bg-background hover:border-primary/40 hover:bg-muted/50",
                   )}
                 >
-                  {value}
+                  <span>Semua topik</span>
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums",
+                      selectedTopics.length === 0
+                        ? "bg-white/20 text-primary-foreground"
+                        : "bg-muted text-muted-foreground",
+                    )}
+                  >
+                    {questions.length}
+                  </span>
                 </button>
-              ))}
-            </div>
-            <span className="text-xs text-muted-foreground tabular-nums">
-              {pool.length} soal tersedia
-              {mode === "simulasi" &&
-                actual !== undefined &&
-                ` · waktu ${Math.round((actual * secondsPerQuestion) / 60)} menit`}
-            </span>
-          </fieldset>
+                {availableTopics.map((item) => {
+                  const on = selectedTopics.includes(item.slug);
+                  return (
+                    <button
+                      key={item.slug}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggleTopic(item.slug)}
+                      className={cn(
+                        "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs leading-none font-medium transition-colors sm:text-[13px]",
+                        on
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "bg-background hover:border-primary/40 hover:bg-muted/50",
+                      )}
+                    >
+                      <span>{item.title}</span>
+                      <span
+                        className={cn(
+                          "rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums",
+                          on
+                            ? "bg-white/20 text-primary-foreground"
+                            : "bg-muted text-muted-foreground",
+                        )}
+                      >
+                        {item.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+          <div className="grid gap-5 md:grid-cols-3">
+            {sections.length > 0 && (
+              <label className="flex min-w-0 flex-col gap-2 text-sm font-semibold">
+                Bagian materi
+                <select
+                  value={section}
+                  onChange={(event) => setSection(event.target.value)}
+                  className="h-10 w-full min-w-0 truncate rounded-lg border bg-background px-2.5 font-normal"
+                >
+                  <option value="">Semua bagian ({questions.length})</option>
+                  {sections.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.title} ({questions.filter((q) => q.section === item.id).length})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2 text-sm font-semibold">Jenis soal</legend>
+              <div className="flex flex-wrap gap-2">
+                {(Object.keys(kindLabel) as QuestionKind[]).map((kind) => {
+                  const on = kinds.includes(kind);
+                  return (
+                    <button
+                      key={kind}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() =>
+                        setKinds(on ? kinds.filter((item) => item !== kind) : [...kinds, kind])
+                      }
+                      className={cn(
+                        "inline-flex min-h-9 items-center justify-center rounded-full border px-3.5 py-1.5 text-xs leading-none font-medium transition-colors sm:text-[13px]",
+                        on
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "bg-background hover:border-primary/40 hover:bg-muted/50",
+                      )}
+                    >
+                      {kindLabel[kind]}
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="text-xs text-muted-foreground">
+                {kinds.length ? "Hanya jenis yang dipilih" : "Semua jenis"}
+              </span>
+            </fieldset>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2 text-sm font-semibold">Jumlah soal</legend>
+              <div className="flex flex-wrap gap-2">
+                {sizes.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={size === value}
+                    onClick={() => setSize(value)}
+                    className={cn(
+                      "inline-flex h-9 min-w-12 items-center justify-center rounded-full border px-3.5 text-xs leading-none font-medium tabular-nums transition-colors sm:text-[13px]",
+                      size === value
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "bg-background hover:border-primary/40 hover:bg-muted/50",
+                    )}
+                  >
+                    {value}
+                  </button>
+                ))}
+              </div>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {pool.length} soal tersedia
+                {mode === "simulasi" &&
+                  actual !== undefined &&
+                  ` · waktu ${Math.round((actual * secondsPerQuestion) / 60)} menit`}
+              </span>
+            </fieldset>
+          </div>
         </div>
       )}
 
-      {mode === "simulasi" && isMixedB && !kinds.length && (
+      {mode === "simulasi" && isMixedB && !kinds.length && !selectedTopics.length && (
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
           <p className="font-semibold text-foreground">
             Proporsi 8 mata uji Simulasi CAT UKP Tingkat B
@@ -448,8 +550,12 @@ function Setup({
           </p>
           <ul className="mt-2.5 flex flex-wrap gap-1.5 text-xs tabular-nums">
             {blueprintLabels.map(([id, label, pct]) => (
-              <li key={id} className="rounded-full border bg-card px-2.5 py-1">
-                {label} <span className="font-semibold text-primary">{pct}%</span>
+              <li
+                key={id}
+                className="inline-flex items-center gap-1 rounded-full border bg-card px-2.5 py-1 leading-none font-medium"
+              >
+                <span>{label}</span>
+                <span className="font-semibold text-primary">{pct}%</span>
               </li>
             ))}
           </ul>
@@ -492,43 +598,70 @@ function Setup({
 
           {!slug && ortaxTopics.length > 1 && (
             <div className="flex flex-col gap-2">
-              <span className="text-xs font-semibold text-muted-foreground">Pilih topik</span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-muted-foreground">Pilih topik</span>
+                <span className="text-xs text-muted-foreground">
+                  {ortaxSelectedTopics.length
+                    ? `${ortaxSelectedTopics.length} topik dipilih`
+                    : "Bisa pilih satu atau beberapa topik"}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  aria-pressed={ortaxTopic === ""}
+                  aria-pressed={ortaxSelectedTopics.length === 0}
                   onClick={() => {
-                    setOrtaxTopic("");
+                    setOrtaxSelectedTopics([]);
                     setOrtaxSection("");
                   }}
                   className={cn(
-                    "h-8 rounded-full border px-3 text-xs font-medium tabular-nums transition-colors",
-                    ortaxTopic === ""
+                    "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs leading-none font-medium transition-colors sm:text-[13px]",
+                    ortaxSelectedTopics.length === 0
                       ? "border-primary bg-primary text-primary-foreground"
-                      : "bg-background hover:border-primary/40",
+                      : "bg-background hover:border-primary/40 hover:bg-muted/50",
                   )}
                 >
-                  Semua topik ({ortax.length})
-                </button>
-                {ortaxTopics.map((item) => (
-                  <button
-                    key={item.slug}
-                    type="button"
-                    aria-pressed={ortaxTopic === item.slug}
-                    onClick={() => {
-                      setOrtaxTopic(item.slug);
-                      setOrtaxSection("");
-                    }}
+                  <span>Semua topik</span>
+                  <span
                     className={cn(
-                      "h-8 rounded-full border px-3 text-xs font-medium tabular-nums transition-colors",
-                      ortaxTopic === item.slug
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "bg-background hover:border-primary/40",
+                      "rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums",
+                      ortaxSelectedTopics.length === 0
+                        ? "bg-white/20 text-primary-foreground"
+                        : "bg-muted text-muted-foreground",
                     )}
                   >
-                    {item.title} ({item.count})
-                  </button>
-                ))}
+                    {ortax.length}
+                  </span>
+                </button>
+                {ortaxTopics.map((item) => {
+                  const on = ortaxSelectedTopics.includes(item.slug);
+                  return (
+                    <button
+                      key={item.slug}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggleOrtaxTopic(item.slug)}
+                      className={cn(
+                        "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs leading-none font-medium transition-colors sm:text-[13px]",
+                        on
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "bg-background hover:border-primary/40 hover:bg-muted/50",
+                      )}
+                    >
+                      <span>{item.title}</span>
+                      <span
+                        className={cn(
+                          "rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums",
+                          on
+                            ? "bg-white/20 text-primary-foreground"
+                            : "bg-muted text-muted-foreground",
+                        )}
+                      >
+                        {item.count}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -539,7 +672,7 @@ function Setup({
               <select
                 value={ortaxSection}
                 onChange={(event) => setOrtaxSection(event.target.value)}
-                className="h-9 w-full min-w-0 truncate rounded-lg border bg-background px-2.5 text-sm font-normal text-foreground"
+                className="h-10 w-full min-w-0 truncate rounded-lg border bg-background px-2.5 text-sm font-normal text-foreground"
               >
                 <option value="">Semua bagian ({ortaxByTopic.length} soal)</option>
                 {ortaxSections.map((item) => (
@@ -559,7 +692,7 @@ function Setup({
                   onClick={() =>
                     onStart(
                       "latihan",
-                      pickQuestions(filteredOrtax, 20, !slug && !ortaxTopic),
+                      pickQuestions(filteredOrtax, 20, !slug && ortaxSelectedTopics.length !== 1),
                     )
                   }
                 >
@@ -570,7 +703,11 @@ function Setup({
                   onClick={() =>
                     onStart(
                       "latihan",
-                      pickQuestions(filteredOrtax, filteredOrtax.length, !slug && !ortaxTopic),
+                      pickQuestions(
+                        filteredOrtax,
+                        filteredOrtax.length,
+                        !slug && ortaxSelectedTopics.length !== 1,
+                      ),
                     )
                   }
                 >
@@ -583,7 +720,11 @@ function Setup({
                 onClick={() =>
                   onStart(
                     "latihan",
-                    pickQuestions(filteredOrtax, filteredOrtax.length, !slug && !ortaxTopic),
+                    pickQuestions(
+                      filteredOrtax,
+                      filteredOrtax.length,
+                      !slug && ortaxSelectedTopics.length !== 1,
+                    ),
                   )
                 }
               >
@@ -595,7 +736,11 @@ function Setup({
                 variant="outline"
                 onClick={() => {
                   const count = Math.min(50, filteredOrtax.length);
-                  const items = pickQuestions(filteredOrtax, count, !slug && !ortaxTopic);
+                  const items = pickQuestions(
+                    filteredOrtax,
+                    count,
+                    !slug && ortaxSelectedTopics.length !== 1,
+                  );
                   onStart("simulasi", items, items.length * secondsPerQuestion);
                 }}
               >
@@ -847,13 +992,19 @@ function Runner({
           </div>
         )}
 
-        <div className="flex flex-wrap gap-2 text-xs">
-          <span className="rounded-full bg-muted px-2.5 py-1 font-medium">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 leading-none font-semibold text-primary">
             {kindLabel[current.kind]}
           </span>
-          {!slug && <span className="rounded-full bg-muted px-2.5 py-1">{current.topic}</span>}
+          {!slug && (
+            <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 leading-none font-medium text-foreground">
+              {current.topic}
+            </span>
+          )}
           {current.sectionTitle && (
-            <span className="rounded-full bg-muted px-2.5 py-1">{current.sectionTitle}</span>
+            <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 leading-none text-muted-foreground">
+              {current.sectionTitle}
+            </span>
           )}
         </div>
 

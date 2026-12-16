@@ -108,12 +108,16 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
         </p>
         {level === "b" && (
           <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted-foreground tabular-nums">
-            <span className="rounded-full border bg-card px-3 py-1 font-medium text-foreground">
+            <span className="inline-flex items-center rounded-full border bg-card px-3 py-1.5 leading-none font-medium text-foreground">
               Format CAT UKP B: 100 soal PG
             </span>
-            <span className="rounded-full border bg-card px-3 py-1">Durasi 180 menit (3 jam)</span>
-            <span className="rounded-full border bg-card px-3 py-1">Batas lulus 60</span>
-            <span className="rounded-full border bg-card px-3 py-1">
+            <span className="inline-flex items-center rounded-full border bg-card px-3 py-1.5 leading-none">
+              Durasi 180 menit (3 jam)
+            </span>
+            <span className="inline-flex items-center rounded-full border bg-card px-3 py-1.5 leading-none">
+              Batas lulus 60
+            </span>
+            <span className="inline-flex items-center rounded-full border bg-card px-3 py-1.5 leading-none">
               8 mata uji proporsional · Coretax & PMK terbaru
             </span>
           </div>

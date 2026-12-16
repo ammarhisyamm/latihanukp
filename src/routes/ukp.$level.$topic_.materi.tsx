@@ -204,7 +204,7 @@ function Summary({
                   {section.title}
                 </h2>
                 {section.bookletItem?.[level] && (
-                  <span className="rounded-full bg-muted px-2.5 py-1 text-xs whitespace-nowrap text-muted-foreground">
+                  <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs leading-none font-medium whitespace-nowrap text-muted-foreground">
                     Butir {section.bookletItem[level]}
                     {section.bookletPage && ` · hlm. ${section.bookletPage}`}
                   </span>
