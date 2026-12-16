@@ -6,7 +6,6 @@ import {
   BookOpen,
   Calculator,
   Check,
-  CircleHelp,
   Clock,
   Flag,
   GraduationCap,
@@ -585,14 +584,17 @@ function Setup({
           aria-labelledby="judul-mirip-ortax"
           className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-xs sm:p-5"
         >
-          <div>
-            <h2 id="judul-mirip-ortax" className="font-semibold">
+          <div className="border-b pb-3">
+            <p className="text-[11px] font-semibold tracking-wider text-primary uppercase">
+              Paket kasus khusus
+            </p>
+            <h2 id="judul-mirip-ortax" className="mt-0.5 text-base font-semibold">
               Latihan mirip Ortax · {filteredOrtax.length}
               {filteredOrtax.length !== ortax.length && ` dari ${ortax.length}`} soal
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Kasus satu paragraf dengan pola tryout Ortax dan pembahasan lengkap. Bisa dikerjakan
-              campuran maupun difokuskan per topik dan per bagian materi.
+              Kumpulan kasus panjang satu paragraf dengan pola tryout Ortax dan pembahasan dasar
+              hukum. Bisa difilter per topik atau langsung per bagian materi.
             </p>
           </div>
 
@@ -1230,67 +1232,68 @@ function Explanation({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-xl border p-4 pl-5 text-sm leading-relaxed",
+        "rounded-xl border p-4 text-sm leading-relaxed sm:p-5",
         right
-          ? "border-[var(--green-ink)]/25 bg-[var(--soft-green)]/45"
-          : "border-destructive/25 bg-[var(--error-soft)]/55",
+          ? "border-[var(--green-ink)]/30 bg-[var(--soft-green)]/40"
+          : "border-destructive/30 bg-[var(--error-soft)]/45",
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "absolute inset-y-0 left-0 w-1",
-          right ? "bg-[var(--green-ink)]" : "bg-destructive",
-        )}
-      />
-      <p className="flex items-center gap-1.5 font-semibold">
-        {right ? (
-          <Check className="size-4 text-[var(--green-ink)]" aria-hidden="true" />
-        ) : (
-          <CircleHelp className="size-4 text-destructive" aria-hidden="true" />
-        )}
+      <p className="flex items-center gap-2 font-semibold">
+        <span
+          className={cn(
+            "flex size-5 shrink-0 items-center justify-center rounded-full text-white",
+            right ? "bg-[var(--green-ink)]" : "bg-destructive",
+          )}
+          aria-hidden="true"
+        >
+          {right ? <Check className="size-3.5" /> : <X className="size-3.5" />}
+        </span>
         {chosen === undefined ? "Tidak dijawab" : right ? "Jawaban benar" : "Jawaban belum tepat"}
       </p>
       {!right && (
-        <p className="mt-1 font-medium">
-          Jawaban benar: {letters[item.answer]}. {item.options[item.answer]}
+        <p className="mt-2 font-medium text-foreground">
+          Kunci jawaban: {letters[item.answer]}. {item.options[item.answer]}
         </p>
       )}
-      <p className="mt-2">{item.explanation}</p>
-      {item.originalSource ? (
-        <p className="mt-2 text-xs text-muted-foreground">
-          Kunci sumber {letters[item.answer]} · {item.originalSource.title} · hlm.{" "}
-          {item.originalSource.page} · Soal {item.originalSource.number}
-        </p>
-      ) : (
-        <p className="mt-2 text-xs text-muted-foreground">
-          {item.legal && `${item.legal} · `}
-          Booklet Tingkat {level.toUpperCase()}
-          {item.bookletItem && ` · butir ${item.bookletItem}`} · hlm.{" "}
-          {item.bookletPage ?? item.pages}
-          {item.source && ` · pola soal: ${item.source}`}
-        </p>
-      )}
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-        {item.section && (
-          <Link
-            to="/ukp/$level/$topic/materi"
-            params={{ level, topic }}
-            hash={`bagian-${item.section}`}
-            className="text-sm font-medium text-primary underline underline-offset-4"
-          >
-            Baca rangkuman: {item.sectionTitle ?? "bagian ini"}
-          </Link>
+      <p className="mt-2 text-foreground/90">{item.explanation}</p>
+      <div className="mt-3 flex flex-col gap-1.5 border-t border-border/60 pt-3">
+        {item.originalSource ? (
+          <p className="text-xs text-muted-foreground">
+            Kunci sumber {letters[item.answer]} · {item.originalSource.title} · hlm.{" "}
+            {item.originalSource.page} · Soal {item.originalSource.number}
+          </p>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            {item.legal && `${item.legal} · `}
+            Booklet Tingkat {level.toUpperCase()}
+            {item.bookletItem && ` · butir ${item.bookletItem}`} · hlm.{" "}
+            {item.bookletPage ?? item.pages}
+            {item.source && ` · ${item.source}`}
+          </p>
         )}
-        {item.legalSource && (
-          <a
-            href={item.legalSource.href}
-            target="_blank"
-            rel="noreferrer"
-            className="text-sm text-primary underline underline-offset-4"
-          >
-            {item.legalSource.label}
-          </a>
+        {(item.section || item.legalSource) && (
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            {item.section && (
+              <Link
+                to="/ukp/$level/$topic/materi"
+                params={{ level, topic }}
+                hash={`bagian-${item.section}`}
+                className="text-xs font-medium text-primary underline underline-offset-4 sm:text-sm"
+              >
+                Baca rangkuman: {item.sectionTitle ?? "bagian ini"}
+              </Link>
+            )}
+            {item.legalSource && (
+              <a
+                href={item.legalSource.href}
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs text-primary underline underline-offset-4 sm:text-sm"
+              >
+                {item.legalSource.label}
+              </a>
+            )}
+          </div>
         )}
       </div>
     </div>

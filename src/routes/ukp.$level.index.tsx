@@ -68,7 +68,13 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
   const pool = levelPool(level);
   const due = dueQuestions(pool, review, pool.length).length;
   const totalQuestions = pool.length;
+  const totalSections = topics.reduce((sum, topic) => sum + topic.summary.length, 0);
   const totalCards = topics.reduce((sum, topic) => sum + topic.flashcards.length, 0);
+  const totalMastered = pool.filter((q) => review[q.id]?.streak === 3).length;
+  const totalRead = topics.reduce(
+    (sum, topic) => sum + topic.summary.filter((s) => understood.includes(s.id)).length,
+    0,
+  );
   const search = query.trim().toLocaleLowerCase("id");
 
   const rows = topics
@@ -96,93 +102,165 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
     .filter((row) => row.visible);
 
   return (
-    <div className="flex flex-col gap-7">
-      <header>
-        <p className="mb-1 text-sm font-medium text-primary">Ujian Kompetensi Perpajakan</p>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Tingkat {level.toUpperCase()}
-        </h1>
-        <p className="mt-2 max-w-[65ch] leading-relaxed text-muted-foreground tabular-nums">
-          {topics.length} topik · {totalQuestions} soal kurasi · {totalCards} kartu hafalan. Baca
-          rangkuman, hafalkan angka penting, lalu uji diri dengan latihan atau simulasi.
-        </p>
-        {level === "b" && (
-          <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted-foreground tabular-nums">
-            <span className="inline-flex items-center rounded-full border bg-card px-3 py-1.5 leading-none font-medium text-foreground">
-              Format CAT UKP B: 100 soal PG
-            </span>
-            <span className="inline-flex items-center rounded-full border bg-card px-3 py-1.5 leading-none">
-              Durasi 180 menit (3 jam)
-            </span>
-            <span className="inline-flex items-center rounded-full border bg-card px-3 py-1.5 leading-none">
-              Batas lulus 60
-            </span>
-            <span className="inline-flex items-center rounded-full border bg-card px-3 py-1.5 leading-none">
-              8 mata uji proporsional · Coretax & PMK terbaru
-            </span>
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-col gap-5 rounded-2xl border bg-card p-5 shadow-xs sm:p-7 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <p className="mb-1 text-xs font-semibold tracking-wider text-primary uppercase">
+            Ujian Kompetensi Perpajakan
+          </p>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Tingkat {level.toUpperCase()}
+          </h1>
+          <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
+            {level === "b"
+              ? "Cakupan lengkap 8 mata uji (Orang Pribadi, Badan DN, Akuntansi Perpajakan, dan PBB-P5L) mengacu pada format CAT BPPK, Coretax, dan PMK terbaru."
+              : "Cakupan 5 mata uji dasar perpajakan Orang Pribadi, KUP, Potput, PPN, dan Bea Meterai."}
+          </p>
+        </div>
+        <dl className="grid shrink-0 grid-cols-3 gap-2 rounded-xl bg-muted/60 p-3 text-center tabular-nums sm:gap-4 sm:px-5">
+          <div>
+            <dt className="text-[11px] text-muted-foreground">Soal dikuasai</dt>
+            <dd className="mt-0.5 text-base font-bold">
+              {totalMastered}
+              <span className="text-xs font-normal text-muted-foreground">/{totalQuestions}</span>
+            </dd>
           </div>
-        )}
+          <div>
+            <dt className="text-[11px] text-muted-foreground">Rangkuman</dt>
+            <dd className="mt-0.5 text-base font-bold">
+              {totalRead}
+              <span className="text-xs font-normal text-muted-foreground">/{totalSections}</span>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[11px] text-muted-foreground">Kartu hafalan</dt>
+            <dd className="mt-0.5 text-base font-bold">{totalCards}</dd>
+          </div>
+        </dl>
       </header>
 
-      <section aria-label="Mulai latihan" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Action
-          to="simulasi"
-          level={level}
-          icon={<GraduationCap />}
-          title={level === "b" ? "Simulasi CAT UKP B" : "Simulasi ujian"}
-          text={
-            level === "b"
-              ? "100 soal proporsional 8 mata uji, 180 menit, nilai lulus 60."
-              : "Semua topik, berwaktu, pembahasan di akhir."
-          }
-          primary
-        />
-        <Action
-          to="latihan"
-          level={level}
-          icon={<Shuffle />}
-          title="Latihan campuran"
-          text="Acak lintas topik dengan pembahasan langsung."
-        />
-        <Action
-          to="ulang"
-          level={level}
-          icon={<RotateCcw />}
-          title="Ulang soal salah"
-          text={due ? `${due} soal jatuh tempo hari ini.` : "Belum ada soal yang jatuh tempo."}
-          disabled={!due}
-        />
-        <Action
-          to="hitung"
-          level={level}
-          icon={<Calculator />}
-          title="Drill hitung"
-          text="Pola hitungan dengan angka acak tiap sesi."
-        />
-      </section>
-
-      <section aria-label="Rangkuman kilat dan tryout" className="grid gap-3 md:grid-cols-2">
-        <Highlight
-          to="/ukp/$level/kilat"
-          level={level}
-          icon={<Zap className="size-5" />}
-          title="Rangkuman kilat + paket soal"
-          text={`Ringkasan satu halaman (alur sengketa, TER, natura, tarif potput${level === "b" ? ", Pasal 31E" : ""}) beserta koreksi infografis yang beredar.`}
-        />
-        <Highlight
-          to="/ukp/$level/tryout"
-          level={level}
-          icon={<Trophy className="size-5" />}
-          title="Tryout 4 paket"
-          text="Mudah, sedang, sulit, dan mirip ujian. 100 soal per paket, berwaktu, tandai ragu-ragu, skor dan pembahasan."
-        />
-      </section>
-
-      <section aria-labelledby="ukp-topic-list" className="overflow-hidden rounded-xl border bg-card">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4 sm:p-5">
-          <h2 id="ukp-topic-list" className="text-lg font-semibold">
-            Topik
+      <section aria-labelledby="sec-ujian" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2
+            id="sec-ujian"
+            className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+          >
+            Simulasi & Tryout Ujian
           </h2>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {level === "b" ? "Format CAT BPPK: 100 soal · 180 menit · Lulus 60" : "Berwaktu · Batas lulus 60"}
+          </span>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <Link
+            to="/ukp/$level/campuran"
+            params={{ level }}
+            search={{ mode: "simulasi" }}
+            className="group flex flex-col justify-between gap-4 rounded-2xl border border-primary bg-primary p-5 text-primary-foreground shadow-xs transition-colors hover:bg-primary/92"
+          >
+            <div className="flex items-start gap-3.5">
+              <span
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/15"
+                aria-hidden="true"
+              >
+                <GraduationCap className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-lg font-semibold leading-snug">
+                  {level === "b" ? "Simulasi CAT UKP B" : "Simulasi Ujian Acak"}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-white/85">
+                  {level === "b"
+                    ? "Soal baru acak tiap sesi dengan bobot proporsional 8 mata uji (100 soal · 180 menit) plus kalkulator CAT."
+                    : "Latihan berwaktu lintas semua topik dengan urutan soal acak setiap sesi dan pembahasan di akhir."}
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+              Mulai simulasi <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </span>
+          </Link>
+
+          <Link
+            to="/ukp/$level/tryout"
+            params={{ level }}
+            className="group flex flex-col justify-between gap-4 rounded-2xl border bg-card p-5 shadow-xs transition-all hover:border-primary/45 hover:shadow-sm"
+          >
+            <div className="flex items-start gap-3.5">
+              <span
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
+                aria-hidden="true"
+              >
+                <Trophy className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-lg font-semibold leading-snug">Tryout 4 Paket Bertingkat</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  Paket tetap Mudah, Sedang, Sulit, dan Mirip Ujian (100 soal per paket) untuk
+                  membandingkan progres skor antarpercobaan.
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+              Pilih paket tryout <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      <section aria-labelledby="sec-latihan" className="flex flex-col gap-3">
+        <h2
+          id="sec-latihan"
+          className="text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+        >
+          Latihan Cepat & Ringkasan
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <QuickCard
+            to="/ukp/$level/campuran"
+            level={level}
+            search={{ mode: "latihan" }}
+            icon={<Shuffle />}
+            title="Latihan fleksibel"
+            text="Pilih topik & pola Ortax sendiri, pembahasan langsung per soal."
+          />
+          <QuickCard
+            to="/ukp/$level/kilat"
+            level={level}
+            icon={<Zap />}
+            title="Rangkuman kilat"
+            text={`Inti materi 1 halaman (TER, natura, sengketa${level === "b" ? ", 31E" : ""}) + koreksi infografis.`}
+          />
+          <QuickCard
+            to="/ukp/$level/campuran"
+            level={level}
+            search={{ mode: "hitung" }}
+            icon={<Calculator />}
+            title="Drill hitung"
+            text="Latihan cepat rumus pajak dengan angka acak setiap sesi."
+          />
+          <QuickCard
+            to="/ukp/$level/campuran"
+            level={level}
+            search={{ mode: "ulang" }}
+            icon={<RotateCcw />}
+            title="Ulang soal salah"
+            text={due ? `${due} soal siap diulang hari ini.` : "Belum ada soal jatuh tempo."}
+            disabled={!due}
+          />
+        </div>
+      </section>
+
+      <section aria-labelledby="ukp-topic-list" className="overflow-hidden rounded-2xl border bg-card shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4 sm:p-5">
+          <div>
+            <h2 id="ukp-topic-list" className="text-lg font-semibold">
+              Belajar per topik
+            </h2>
+            <p className="text-xs text-muted-foreground tabular-nums">
+              {topics.length} mata uji · baca rangkuman, hafalkan angka, lalu latihan per bagian
+            </p>
+          </div>
           <div className="relative w-full sm:max-w-xs">
             <Search
               aria-hidden="true"
@@ -204,7 +282,10 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
         {rows.length ? (
           <ul className="divide-y">
             {rows.map(({ topic, matches, mastered, attempted, read }) => (
-              <li key={topic.slug} className="grid gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+              <li
+                key={topic.slug}
+                className="grid gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
+              >
                 <div className="min-w-0">
                   <h3 className="font-semibold">{topic.title}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -273,7 +354,9 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
         ) : (
           <div className="p-6">
             <p className="font-semibold">Tidak ada topik yang cocok</p>
-            <p className="mt-1 text-sm text-muted-foreground">Coba istilah lain atau hapus pencarian.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Coba istilah lain atau hapus pencarian.
+            </p>
             <Button variant="outline" className="mt-3" onClick={() => setQuery("")}>
               Hapus pencarian
             </Button>
@@ -282,7 +365,7 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
       </section>
 
       {results.length > 0 && (
-        <section aria-labelledby="ukp-history" className="rounded-xl border bg-card p-4 sm:p-5">
+        <section aria-labelledby="ukp-history" className="rounded-2xl border bg-card p-4 shadow-xs sm:p-5">
           <h2 id="ukp-history" className="mb-3 text-lg font-semibold">
             Riwayat latihan terakhir
           </h2>
@@ -290,16 +373,22 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
             {results.slice(0, 8).map((result) => {
               const score = Math.round((result.correct / result.total) * 100);
               return (
-                <li key={result.at} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                <li
+                  key={result.at}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5"
+                >
                   <span className="min-w-0">
                     <span className="font-medium">{modeName[result.mode] ?? result.mode}</span>
                     <span className="text-muted-foreground"> · {result.scope}</span>
                   </span>
                   <span className="flex items-center gap-3 text-muted-foreground tabular-nums">
-                    {new Date(result.at).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
+                    {new Date(result.at).toLocaleDateString("id-ID", {
+                      day: "numeric",
+                      month: "short",
+                    })}
                     <span
                       className={cn(
-                        "rounded-full px-2 py-0.5 text-xs font-semibold",
+                        "inline-flex items-center rounded-full px-2.5 py-1 text-xs leading-none font-semibold",
                         score >= 60
                           ? "bg-[var(--soft-green)] text-[var(--green-ink)]"
                           : "bg-[var(--error-soft)] text-destructive",
@@ -328,94 +417,62 @@ function Meter({ label, value, total }: { label: string; value: number; total: n
         </span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-        <div className="h-full bg-primary" style={{ width: `${(value / Math.max(1, total)) * 100}%` }} />
+        <div
+          className="h-full rounded-full bg-primary"
+          style={{ width: `${(value / Math.max(1, total)) * 100}%` }}
+        />
       </div>
     </div>
   );
 }
 
-function Action({
+function QuickCard({
   to,
   level,
+  search,
   icon,
   title,
   text,
-  primary,
   disabled,
 }: {
-  to: "simulasi" | "latihan" | "ulang" | "hitung";
+  to: "/ukp/$level/campuran" | "/ukp/$level/kilat";
   level: UkpLevel;
+  search?: { mode: "latihan" | "ulang" | "hitung" } | undefined;
   icon: ReactNode;
   title: string;
   text: string;
-  primary?: boolean;
   disabled?: boolean;
 }) {
   const body = (
     <>
       <span
-        className={cn(
-          "flex size-10 items-center justify-center rounded-lg [&_svg]:size-5",
-          primary ? "bg-white/15" : "bg-primary/10 text-primary",
-        )}
+        className="flex size-9 items-center justify-center rounded-lg bg-muted text-primary [&_svg]:size-4"
         aria-hidden="true"
       >
         {icon}
       </span>
       <span className="font-semibold">{title}</span>
-      <span className={cn("text-sm leading-relaxed", primary ? "text-white/85" : "text-muted-foreground")}>
-        {text}
-      </span>
+      <span className="text-sm leading-relaxed text-muted-foreground">{text}</span>
     </>
   );
   const className = cn(
-    "flex flex-col gap-2 rounded-xl border p-4 transition-colors",
-    primary ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90" : "bg-card hover:border-primary/40",
-    disabled && "pointer-events-none opacity-60",
+    "flex flex-col gap-2 rounded-xl border bg-card p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm",
+    disabled && "pointer-events-none opacity-55",
   );
-  if (disabled) return <div className={className} aria-disabled="true">{body}</div>;
-  return (
-    <Link to="/ukp/$level/campuran" params={{ level }} search={{ mode: to }} className={className}>
+  if (disabled) {
+    return (
+      <div className={className} aria-disabled="true">
+        {body}
+      </div>
+    );
+  }
+  return to === "/ukp/$level/kilat" ? (
+    <Link to="/ukp/$level/kilat" params={{ level }} className={className}>
       {body}
     </Link>
-  );
-}
-
-function Highlight({
-  to,
-  level,
-  icon,
-  title,
-  text,
-}: {
-  to: "/ukp/$level/kilat" | "/ukp/$level/tryout";
-  level: UkpLevel;
-  icon: ReactNode;
-  title: string;
-  text: string;
-}) {
-  return (
-    <Link
-      to={to}
-      params={{ level }}
-      className="group flex items-start gap-3 rounded-xl border border-[var(--orange-ink)]/30 bg-[var(--brand-orange-soft)] p-4 transition-colors hover:border-[var(--orange-ink)]/60 sm:p-5"
-    >
-      <span
-        className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-orange)] text-white"
-        aria-hidden="true"
-      >
-        {icon}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center justify-between gap-2 font-semibold">
-          {title}
-          <ArrowRight
-            className="size-4 shrink-0 text-[var(--orange-ink)] transition-transform group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
-        </span>
-        <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{text}</span>
-      </span>
+  ) : (
+    <Link to="/ukp/$level/campuran" params={{ level }} search={search ?? {}} className={className}>
+      {body}
     </Link>
   );
 }
