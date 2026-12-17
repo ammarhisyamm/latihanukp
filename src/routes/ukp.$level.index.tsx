@@ -213,44 +213,66 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
           </div>
 
           <div className="mt-5 flex-1 overflow-x-auto pb-1">
-            <div className="relative flex min-w-[26rem] flex-col justify-end sm:min-w-0">
-              {/* Subtle dashed horizontal reference lines */}
-              <div
-                className="pointer-events-none absolute inset-x-0 top-0 bottom-7 flex flex-col justify-between"
-                aria-hidden="true"
-              >
-                {[100, 50, 0].map((mark) => (
-                  <div key={mark} className="flex items-center gap-2">
-                    <span className="w-7 text-right text-[10px] text-muted-foreground/70 tabular-nums">
-                      {mark}%
-                    </span>
-                    <span className="h-px flex-1 border-t border-dashed border-border" />
-                  </div>
-                ))}
+            <div className="min-w-[26rem] sm:min-w-0">
+              {/* Plot area: gridlines dan batang sejajar persis di baseline 0% */}
+              <div className="relative h-44">
+                <div
+                  className="pointer-events-none absolute inset-0 flex flex-col justify-between"
+                  aria-hidden="true"
+                >
+                  {[100, 50, 0].map((mark) => (
+                    <div key={mark} className="flex items-center gap-2.5">
+                      <span className="w-8 text-right text-[11px] leading-none text-muted-foreground/75 tabular-nums">
+                        {mark}%
+                      </span>
+                      <span
+                        className={cn(
+                          "h-px flex-1 border-t",
+                          mark === 0
+                            ? "border-solid border-border"
+                            : "border-dashed border-border/80",
+                        )}
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                <div className="relative z-10 flex h-full items-end gap-2 pl-[2.625rem] sm:gap-3">
+                  {topicStats.map(({ topic, masteredPct: mPct, readPct: rPct }) => (
+                    <Link
+                      key={topic.slug}
+                      to="/ukp/$level/$topic"
+                      params={{ level, topic: topic.slug }}
+                      title={`${topic.title}: ${mPct}% soal dikuasai, ${rPct}% rangkuman dipahami`}
+                      className="group flex h-full min-w-0 flex-1 items-end justify-center gap-1.5 px-1"
+                    >
+                      <span className="flex h-full w-3.5 items-end overflow-hidden rounded-t-sm bg-muted/50 sm:w-4">
+                        <span
+                          className="w-full rounded-t-sm bg-primary transition-all group-hover:bg-primary/85"
+                          style={{ height: mPct > 0 ? `${Math.max(4, mPct)}%` : "0%" }}
+                        />
+                      </span>
+                      <span className="flex h-full w-3.5 items-end overflow-hidden rounded-t-sm bg-muted/50 sm:w-4">
+                        <span
+                          className="w-full rounded-t-sm bg-[#3B82F6]/35 transition-all group-hover:bg-[#3B82F6]/55"
+                          style={{ height: rPct > 0 ? `${Math.max(4, rPct)}%` : "0%" }}
+                        />
+                      </span>
+                    </Link>
+                  ))}
+                </div>
               </div>
 
-              <div className="relative z-10 flex h-44 items-end gap-2 pl-9 sm:gap-3">
-                {topicStats.map(({ topic, masteredPct: mPct, readPct: rPct }) => (
+              {/* X-axis topic labels */}
+              <div className="mt-2.5 flex gap-2 pl-[2.625rem] sm:gap-3">
+                {topicStats.map(({ topic }) => (
                   <Link
                     key={topic.slug}
                     to="/ukp/$level/$topic"
                     params={{ level, topic: topic.slug }}
-                    title={`${topic.title}: ${mPct}% soal dikuasai, ${rPct}% rangkuman dipahami`}
-                    className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
+                    className="min-w-0 flex-1 truncate text-center text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    <div className="flex h-[calc(100%-1.75rem)] w-full max-w-10 items-end justify-center gap-1">
-                      <span
-                        className="w-1/2 rounded-t-md bg-primary transition-all group-hover:bg-primary/85"
-                        style={{ height: `${Math.max(6, mPct)}%` }}
-                      />
-                      <span
-                        className="w-1/2 rounded-t-md bg-[#3B82F6]/25 transition-all group-hover:bg-[#3B82F6]/45"
-                        style={{ height: `${Math.max(6, rPct)}%` }}
-                      />
-                    </div>
-                    <span className="w-full truncate text-center text-[10px] font-medium text-muted-foreground group-hover:text-foreground">
-                      {topic.short}
-                    </span>
+                    {topic.short}
                   </Link>
                 ))}
               </div>
