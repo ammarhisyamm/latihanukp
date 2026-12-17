@@ -30,16 +30,16 @@ const levelMeta = {
 function UkpHome() {
   return (
     <div className="flex flex-col gap-8">
-      <header className="rounded-2xl border bg-card p-6 shadow-xs sm:p-10">
-        <p className="mb-2 text-xs font-semibold tracking-wider text-primary uppercase">
+      <header className="rounded-2xl border bg-muted/40 p-5 sm:p-8">
+        <p className="mb-1.5 text-xs font-semibold tracking-wider text-primary uppercase">
           Persiapan Ujian Kompetensi Perpajakan
         </p>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
           Latihan UKP Tingkat A, B, dan C
         </h1>
-        <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-muted-foreground">
+        <p className="mt-2.5 max-w-[58ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
           Rangkuman per butir booklet, kartu hafalan angka penting, latihan soal bergaya tryout
-          Ortax dengan pembahasan, dan simulasi CAT berwaktu untuk Tingkat A, B, dan C.
+          Ortax dengan pembahasan, dan simulasi CAT berwaktu.
         </p>
       </header>
 

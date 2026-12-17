@@ -120,14 +120,14 @@
 }
 
 .ukp-shell {
-  font-family: system-ui, sans-serif;
-  --background: #f8fafc;
-  --foreground: #172033;
-  --card: #fff;
-  --muted: #edf1f6;
-  --muted-foreground: #4b586e;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --background: #f5f6f9;
+  --foreground: #141c2f;
+  --card: #ffffff;
+  --muted: #eef1f6;
+  --muted-foreground: #5a667a;
   --primary: #1e4b9d;
-  --primary-foreground: #fff;
-  --border: #dbe2ec;
-  --radius: 8px;
+  --primary-foreground: #ffffff;
+  --border: #e3e8f0;
+  --radius: 10px;
 }
