@@ -259,7 +259,7 @@ export function UkpShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="ukp-shell flex min-h-svh bg-background text-foreground">
+    <div className="ukp-shell flex min-h-svh overflow-x-clip bg-background text-foreground">
       <a
         href="#ukp-content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:p-2"
@@ -349,15 +349,17 @@ export function UkpShell({ children }: { children: ReactNode }) {
                   key={lvl}
                   to="/ukp/$level"
                   params={{ level: lvl }}
+                  aria-label={`UKP Tingkat ${lvl.toUpperCase()}`}
                   aria-current={level === lvl ? "page" : undefined}
                   className={cn(
-                    "inline-flex h-7 items-center rounded-md px-2.5 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35",
+                    "inline-flex h-7 items-center rounded-md px-2 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 sm:px-2.5",
                     level === lvl
                       ? "bg-primary font-semibold text-primary-foreground shadow-xs"
                       : "text-muted-foreground hover:bg-card/80 hover:text-foreground",
                   )}
                 >
-                  UKP {lvl.toUpperCase()}
+                  <span className="sm:hidden">{lvl.toUpperCase()}</span>
+                  <span className="hidden sm:inline">UKP {lvl.toUpperCase()}</span>
                 </Link>
               ))}
             </div>
