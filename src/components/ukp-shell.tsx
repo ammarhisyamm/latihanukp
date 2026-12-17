@@ -115,16 +115,18 @@ export function UkpShell({ children }: { children: ReactNode }) {
       )}
 
       {/* Navigation groups */}
-      <nav aria-label="Navigasi utama" className="flex flex-1 flex-col gap-5 overflow-y-auto px-2.5">
-        <div className="flex flex-col gap-1">
+      <nav aria-label="Navigasi utama" className="flex flex-1 flex-col gap-4 overflow-y-auto px-2.5">
+        <section aria-labelledby="nav-group-main" className="flex flex-col gap-1">
           {!isCompact && (
-            <p className="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase">
+            <h2
+              id="nav-group-main"
+              className="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+            >
               Menu Utama
-            </p>
+            </h2>
           )}
           <NavItem
             to="/ukp"
-            exact
             icon={<Home />}
             label="Beranda"
             compact={isCompact}
@@ -141,13 +143,24 @@ export function UkpShell({ children }: { children: ReactNode }) {
               badge={lvl === "c" ? "9" : lvl === "b" ? "8" : "5"}
             />
           ))}
-        </div>
+        </section>
 
-        <div className="flex flex-col gap-1">
+        <section
+          aria-labelledby="nav-group-modes"
+          className="flex flex-col gap-1 border-t border-border/70 pt-4"
+        >
           {!isCompact && (
-            <p className="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase">
-              Mode · Tingkat {activeLevel.toUpperCase()}
-            </p>
+            <div className="flex items-center justify-between px-2.5 pb-1">
+              <h2
+                id="nav-group-modes"
+                className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+              >
+                Mode Belajar
+              </h2>
+              <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] leading-none font-semibold text-primary">
+                UKP {activeLevel.toUpperCase()}
+              </span>
+            </div>
           )}
           <NavItem
             to={`/ukp/${activeLevel}/campuran?mode=simulasi`}
@@ -186,13 +199,19 @@ export function UkpShell({ children }: { children: ReactNode }) {
             compact={isCompact}
             active={isMode("hitung")}
           />
-        </div>
+        </section>
 
-        <div className="flex flex-col gap-1">
+        <section
+          aria-labelledby="nav-group-other"
+          className="flex flex-col gap-1 border-t border-border/70 pt-4"
+        >
           {!isCompact && (
-            <p className="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase">
+            <h2
+              id="nav-group-other"
+              className="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+            >
               Lainnya
-            </p>
+            </h2>
           )}
           <NavItem
             to="/ukp/rujukan"
@@ -201,7 +220,7 @@ export function UkpShell({ children }: { children: ReactNode }) {
             compact={isCompact}
             active={pathname === "/ukp/rujukan"}
           />
-        </div>
+        </section>
       </nav>
 
       {/* Bottom quick CTA card (Finpoint style) */}
@@ -320,17 +339,22 @@ export function UkpShell({ children }: { children: ReactNode }) {
               </nav>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1 text-xs">
+            <div
+              role="group"
+              aria-label="Pindah tingkat UKP"
+              className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border bg-muted/60 p-0.5 text-xs"
+            >
               {(["a", "b", "c"] as const).map((lvl) => (
                 <Link
                   key={lvl}
                   to="/ukp/$level"
                   params={{ level: lvl }}
+                  aria-current={level === lvl ? "page" : undefined}
                   className={cn(
-                    "inline-flex h-7 items-center rounded-md px-2.5 font-medium transition-colors",
+                    "inline-flex h-7 items-center rounded-md px-2.5 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35",
                     level === lvl
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                      ? "bg-primary font-semibold text-primary-foreground shadow-xs"
+                      : "text-muted-foreground hover:bg-card/80 hover:text-foreground",
                   )}
                 >
                   UKP {lvl.toUpperCase()}
@@ -370,7 +394,6 @@ function NavItem({
   badge,
 }: {
   to: string;
-  exact?: boolean;
   icon: ReactNode;
   label: string;
   active: boolean;
@@ -380,13 +403,14 @@ function NavItem({
   return (
     <Link
       to={to}
+      aria-current={active ? "page" : undefined}
       title={compact ? label : undefined}
       className={cn(
-        "group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-all",
+        "group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35",
         compact && "justify-center px-0",
         active
-          ? "border border-border/80 bg-card font-semibold text-foreground shadow-xs"
-          : "border border-transparent text-muted-foreground hover:bg-card/60 hover:text-foreground",
+          ? "border border-primary/20 bg-primary/[0.08] font-semibold text-primary shadow-[0_1px_2px_rgba(30,75,157,0.06)]"
+          : "border border-transparent text-muted-foreground hover:bg-card hover:text-foreground",
       )}
     >
       <span
@@ -402,9 +426,9 @@ function NavItem({
       {!compact && badge && (
         <span
           className={cn(
-            "inline-flex h-5 min-w-6 items-center justify-center rounded-md px-1.5 text-[11px] leading-none font-medium tabular-nums",
+            "inline-flex h-5 min-w-6 items-center justify-center rounded-md px-1.5 text-[11px] leading-none font-semibold tabular-nums",
             active
-              ? "bg-primary/10 text-primary"
+              ? "bg-primary text-primary-foreground"
               : "border bg-card text-muted-foreground",
           )}
         >
