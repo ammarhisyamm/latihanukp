@@ -57,13 +57,18 @@ const modeName: Record<string, string> = {
 
 function LevelDashboard({ level }: { level: UkpLevel }) {
   const [query, setQuery] = useState("");
+  const [chartTab, setChartTab] = useState<"sebaran" | "progres">("sebaran");
   const [review, setReview] = useState<ReviewHistory>({});
   const [understood, setUnderstood] = useState<string[]>([]);
   const [results, setResults] = useState<SessionResult[]>([]);
   useEffect(() => {
-    setReview(loadReview(level));
-    setUnderstood(loadUnderstood(level));
+    const rev = loadReview(level);
+    const und = loadUnderstood(level);
+    setReview(rev);
+    setUnderstood(und);
     setResults(loadResults(level));
+    if (Object.keys(rev).length > 0 || und.length > 0) setChartTab("progres");
+    else setChartTab("sebaran");
   }, [level]);
 
   const topics = levelTopics(level);
@@ -71,6 +76,9 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
   const due = dueQuestions(pool, review, pool.length).length;
   const totalQuestions = pool.length;
   const totalSections = topics.reduce((sum, topic) => sum + topic.summary.length, 0);
+  const totalCards = topics.reduce((sum, topic) => sum + topic.flashcards.length, 0);
+  const maxTopicQuestions = Math.max(1, ...topics.map((topic) => topic.questions.length));
+  const yMaxCount = Math.ceil(maxTopicQuestions / 20) * 20;
   const totalMastered = pool.filter((q) => review[q.id]?.streak === 3).length;
   const totalAttempted = pool.filter((q) => review[q.id]).length;
   const totalRead = topics.reduce(
@@ -191,80 +199,129 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
       </section>
 
       {/* Visual Progress Bar Chart (Finpoint "Money Flow" style) + Quick Launch */}
-      <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
+      <section className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
         <div className="flex flex-col rounded-2xl border bg-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold text-foreground">Progres per Mata Uji</h2>
+              <h2 className="text-sm font-semibold text-foreground">
+                {chartTab === "sebaran" ? "Sebaran Bank Soal per Mata Uji" : "Progres per Mata Uji"}
+              </h2>
               <p className="text-xs text-muted-foreground">
-                Perbandingan persentase penguasaan soal dan pemahaman rangkuman
+                {chartTab === "sebaran"
+                  ? "Jumlah soal kurasi dan kartu hafalan di setiap mata uji"
+                  : "Persentase penguasaan soal dan pemahaman rangkumanmu"}
               </p>
             </div>
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="size-2.5 rounded-xs bg-primary" aria-hidden="true" />
-                Soal dikuasai
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="size-2.5 rounded-xs bg-[#3B82F6]/30" aria-hidden="true" />
-                Rangkuman
-              </span>
+            <div
+              role="tablist"
+              aria-label="Mode grafik"
+              className="inline-flex rounded-lg border bg-muted/60 p-0.5 text-xs"
+            >
+              {(
+                [
+                  ["sebaran", "Sebaran soal"],
+                  ["progres", "Progres saya"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={chartTab === id}
+                  onClick={() => setChartTab(id)}
+                  className={cn(
+                    "rounded-md px-2.5 py-1 font-medium transition-colors",
+                    chartTab === id
+                      ? "bg-card font-semibold text-foreground shadow-xs"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="mt-5 flex-1 overflow-x-auto pb-1">
+          <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2.5 rounded-xs bg-primary" aria-hidden="true" />
+              {chartTab === "sebaran" ? "Bank soal" : "Soal dikuasai (%)"}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2.5 rounded-xs bg-[#3B82F6]/35" aria-hidden="true" />
+              {chartTab === "sebaran" ? "Kartu hafalan" : "Rangkuman dipahami (%)"}
+            </span>
+          </div>
+
+          <div className="mt-4 overflow-x-auto pb-1">
             <div className="min-w-[26rem] sm:min-w-0">
-              {/* Plot area: gridlines dan batang sejajar persis di baseline 0% */}
-              <div className="relative h-44">
+              {/* Plot area: 5 gridlines (100/75/50/25/0 atau skala soal) + batang rata 0 */}
+              <div className="relative h-52">
                 <div
                   className="pointer-events-none absolute inset-0 flex flex-col justify-between"
                   aria-hidden="true"
                 >
-                  {[100, 50, 0].map((mark) => (
-                    <div key={mark} className="flex items-center gap-2.5">
-                      <span className="w-8 text-right text-[11px] leading-none text-muted-foreground/75 tabular-nums">
-                        {mark}%
-                      </span>
-                      <span
-                        className={cn(
-                          "h-px flex-1 border-t",
-                          mark === 0
-                            ? "border-solid border-border"
-                            : "border-dashed border-border/80",
-                        )}
-                      />
-                    </div>
-                  ))}
+                  {[1, 0.75, 0.5, 0.25, 0].map((ratio) => {
+                    const label =
+                      chartTab === "sebaran"
+                        ? `${Math.round(yMaxCount * ratio)}`
+                        : `${Math.round(100 * ratio)}%`;
+                    return (
+                      <div key={ratio} className="flex items-center gap-2.5">
+                        <span className="w-9 text-right text-[11px] leading-none text-muted-foreground/75 tabular-nums">
+                          {label}
+                        </span>
+                        <span
+                          className={cn(
+                            "h-px flex-1 border-t",
+                            ratio === 0
+                              ? "border-solid border-border"
+                              : "border-dashed border-border/75",
+                          )}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
 
-                <div className="relative z-10 flex h-full items-end gap-2 pl-[2.625rem] sm:gap-3">
-                  {topicStats.map(({ topic, masteredPct: mPct, readPct: rPct }) => (
-                    <Link
-                      key={topic.slug}
-                      to="/ukp/$level/$topic"
-                      params={{ level, topic: topic.slug }}
-                      title={`${topic.title}: ${mPct}% soal dikuasai, ${rPct}% rangkuman dipahami`}
-                      className="group flex h-full min-w-0 flex-1 items-end justify-center gap-1.5 px-1"
-                    >
-                      <span className="flex h-full w-3.5 items-end overflow-hidden rounded-t-sm bg-muted/50 sm:w-4">
+                <div className="relative z-10 flex h-full items-end gap-2 pl-11 sm:gap-3">
+                  {topicStats.map(({ topic, masteredPct: mPct, readPct: rPct }) => {
+                    const leftPct =
+                      chartTab === "sebaran"
+                        ? Math.round((topic.questions.length / yMaxCount) * 100)
+                        : mPct;
+                    const rightPct =
+                      chartTab === "sebaran"
+                        ? Math.round((topic.flashcards.length / yMaxCount) * 100)
+                        : rPct;
+                    const tip =
+                      chartTab === "sebaran"
+                        ? `${topic.title}: ${topic.questions.length} soal, ${topic.flashcards.length} kartu hafalan`
+                        : `${topic.title}: ${mPct}% soal dikuasai, ${rPct}% rangkuman dipahami`;
+                    return (
+                      <Link
+                        key={topic.slug}
+                        to="/ukp/$level/$topic"
+                        params={{ level, topic: topic.slug }}
+                        title={tip}
+                        className="group flex h-full min-w-0 flex-1 items-end justify-center gap-1.5 px-1"
+                      >
                         <span
-                          className="w-full rounded-t-sm bg-primary transition-all group-hover:bg-primary/85"
-                          style={{ height: mPct > 0 ? `${Math.max(4, mPct)}%` : "0%" }}
+                          className="w-4 rounded-t-md bg-primary transition-all group-hover:bg-primary/85 sm:w-5"
+                          style={{ height: leftPct > 0 ? `${Math.max(4, leftPct)}%` : "0%" }}
                         />
-                      </span>
-                      <span className="flex h-full w-3.5 items-end overflow-hidden rounded-t-sm bg-muted/50 sm:w-4">
                         <span
-                          className="w-full rounded-t-sm bg-[#3B82F6]/35 transition-all group-hover:bg-[#3B82F6]/55"
-                          style={{ height: rPct > 0 ? `${Math.max(4, rPct)}%` : "0%" }}
+                          className="w-4 rounded-t-md bg-[#3B82F6]/35 transition-all group-hover:bg-[#3B82F6]/55 sm:w-5"
+                          style={{ height: rightPct > 0 ? `${Math.max(4, rightPct)}%` : "0%" }}
                         />
-                      </span>
-                    </Link>
-                  ))}
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
 
               {/* X-axis topic labels */}
-              <div className="mt-2.5 flex gap-2 pl-[2.625rem] sm:gap-3">
+              <div className="mt-2.5 flex gap-2 pl-11 sm:gap-3">
                 {topicStats.map(({ topic }) => (
                   <Link
                     key={topic.slug}
@@ -277,6 +334,14 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
                 ))}
               </div>
             </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3.5 text-xs text-muted-foreground tabular-nums">
+            <span>
+              Total <strong className="font-semibold text-foreground">{totalQuestions} soal</strong>{" "}
+              · <strong className="font-semibold text-foreground">{totalCards} kartu hafalan</strong>
+            </span>
+            <span>Klik batang mata uji untuk langsung mulai latihan</span>
           </div>
         </div>
 
