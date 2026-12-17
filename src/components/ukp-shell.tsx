@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen } from "lucide-react";
 import type { ReactNode } from "react";
+import { TaksaLogo } from "@/components/taksa-logo";
 
 export function UkpShell({ children }: { children: ReactNode }) {
   return (
@@ -13,9 +13,12 @@ export function UkpShell({ children }: { children: ReactNode }) {
       </a>
       <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur-sm">
         <div className="mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-2 px-4 py-2 sm:min-h-16 sm:px-8 sm:py-3">
-          <Link to="/ukp" className="inline-flex shrink-0 items-center gap-2 font-semibold">
-            <BookOpen className="size-5 text-primary" aria-hidden="true" />
-            <span>Belajar UKP</span>
+          <Link
+            to="/ukp"
+            aria-label="TAKSA — Persiapan UKP"
+            className="inline-flex shrink-0 items-center py-0.5 transition-opacity hover:opacity-85"
+          >
+            <TaksaLogo variant="nav" />
           </Link>
           <nav aria-label="Navigasi utama" className="flex items-center gap-0.5 text-sm sm:gap-1">
             {(["a", "b", "c"] as const).map((level) => (
@@ -50,7 +53,7 @@ export function UkpShell({ children }: { children: ReactNode }) {
       </main>
       <footer className="border-t bg-card/60">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-sm text-muted-foreground sm:px-8">
-          <p>Rujukan materi · Booklet UKP Tingkat A dan B, Oktober 2026</p>
+          <p>TAKSA · Rujukan materi Booklet UKP Tingkat A, B, dan C</p>
           <Link to="/ukp/rujukan" className="text-primary underline underline-offset-4">
             Kisi-kisi & sumber aturan
           </Link>

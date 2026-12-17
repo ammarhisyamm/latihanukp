@@ -7,7 +7,10 @@ import appCss from "../styles.css?url";
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [{ charSet: "utf-8" }, { name: "viewport", content: "width=device-width, initial-scale=1" }],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+    ],
   }),
   shellComponent: ({ children }: { children: ReactNode }) => (
     <html lang="id">
@@ -19,7 +22,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   notFoundComponent: () => (
     <div className="space-y-3">
       <h1 className="text-3xl font-bold">Halaman tidak ditemukan</h1>
-      <Link to="/ukp" className="text-primary underline">Kembali ke Belajar UKP</Link>
+      <Link to="/ukp" className="text-primary underline">Kembali ke TAKSA</Link>
     </div>
   ),
 });

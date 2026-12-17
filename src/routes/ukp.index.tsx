@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { TaksaLogo } from "@/components/taksa-logo";
 import { Button } from "@/components/ui/button";
 import { ukpHead, ukpLevels } from "@/lib/ukp";
 import { levelPool, levelTopics } from "@/lib/ukp-pool";
 
 export const Route = createFileRoute("/ukp/")({
   head: () =>
-    ukpHead("Belajar UKP", "Rangkuman dan latihan pajak per topik untuk Tingkat A dan B."),
+    ukpHead("TAKSA · Persiapan UKP", "Rangkuman dan latihan pajak per topik untuk UKP Tingkat A, B, dan C."),
   component: UkpHome,
 });
 
@@ -31,12 +32,9 @@ function UkpHome() {
   return (
     <div className="flex flex-col gap-8">
       <header className="rounded-2xl border bg-card p-6 shadow-xs sm:p-10">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs leading-none font-semibold text-primary">
-          <BookOpen className="size-3.5" aria-hidden="true" />
-          Persiapan Ujian Kompetensi Perpajakan
-        </div>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">Belajar UKP</h1>
-        <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-muted-foreground">
+        <h1 className="sr-only">TAKSA — Persiapan UKP</h1>
+        <TaksaLogo variant="hero" />
+        <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-muted-foreground">
           Rangkuman per butir booklet, kartu hafalan angka penting, latihan soal bergaya tryout
           Ortax dengan pembahasan, dan simulasi CAT berwaktu untuk Tingkat A, B, dan C.
         </p>
