@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { TaksaLogo } from "@/components/taksa-logo";
 import { Button } from "@/components/ui/button";
 import { ukpHead, ukpLevels } from "@/lib/ukp";
 import { levelPool, levelTopics } from "@/lib/ukp-pool";
@@ -32,9 +31,13 @@ function UkpHome() {
   return (
     <div className="flex flex-col gap-8">
       <header className="rounded-2xl border bg-card p-6 shadow-xs sm:p-10">
-        <h1 className="sr-only">TAKSA — Persiapan UKP</h1>
-        <TaksaLogo variant="hero" />
-        <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-muted-foreground">
+        <p className="mb-2 text-xs font-semibold tracking-wider text-primary uppercase">
+          Persiapan Ujian Kompetensi Perpajakan
+        </p>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          Latihan UKP Tingkat A, B, dan C
+        </h1>
+        <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-muted-foreground">
           Rangkuman per butir booklet, kartu hafalan angka penting, latihan soal bergaya tryout
           Ortax dengan pembahasan, dan simulasi CAT berwaktu untuk Tingkat A, B, dan C.
         </p>
