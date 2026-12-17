@@ -1,17 +1,18 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Clock, Flag, ListOrdered, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, Flag, ListOrdered, RefreshCw, Shuffle, Trophy } from "lucide-react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { UkpQuiz } from "@/components/ukp-quiz";
 import { isUkpLevel, ukpHead } from "@/lib/ukp";
+import { levelPool } from "@/lib/ukp-pool";
 import {
   TRYOUT_SIZE,
+  generateTryoutQuestions,
   tryoutInfo,
   tryoutPacks,
-  tryoutPacksFor,
   tryoutSecondsPerQuestion,
   type TryoutPack,
 } from "@/lib/ukp-tryout";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/ukp/$level/tryout")({
   validateSearch: (search: Record<string, unknown>): { paket?: TryoutPack | undefined } => ({
@@ -24,109 +25,131 @@ export const Route = createFileRoute("/ukp/$level/tryout")({
   head: ({ loaderData }) =>
     loaderData
       ? ukpHead(
-          `Tryout UKP Tingkat ${loaderData.level.toUpperCase()}`,
-          "Empat paket tryout: mudah, sedang, sulit, dan mirip ujian. 100 soal per paket, berwaktu dengan tanda ragu-ragu dan pembahasan.",
+          `Tryout CAT UKP Tingkat ${loaderData.level.toUpperCase()}`,
+          "12 paket tryout campuran 100 soal proporsional lintas mata uji. Soal diacak segar setiap kali diakses, lengkap dengan timer CAT dan pembahasan.",
         )
       : {},
   component: TryoutPage,
 });
 
-const accent: Record<TryoutPack, string> = {
-  mudah: "bg-[var(--soft-green)] text-[var(--green-ink)]",
-  sedang: "bg-[var(--brand-orange-soft)] text-[var(--orange-ink)]",
-  sulit: "bg-[var(--error-soft)] text-destructive",
-  ujian: "bg-primary/10 text-primary",
-};
-
 function TryoutPage() {
   const { level } = Route.useLoaderData();
   const { paket } = Route.useSearch();
-  const packs = tryoutPacksFor(level);
+  const [shuffleNonce, setShuffleNonce] = useState(0);
   const seconds = tryoutSecondsPerQuestion[level];
   const minutes = Math.round((TRYOUT_SIZE * seconds) / 60);
+  const totalBank = useMemo(() => levelPool(level).length, [level]);
+
+  const activeQuestions = useMemo(
+    () => (paket ? generateTryoutQuestions(level) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [level, paket, shuffleNonce],
+  );
 
   if (paket) {
     return (
       <UkpQuiz
-        key={`${level}/${paket}`}
+        key={`${level}/${paket}/${shuffleNonce}`}
         level={level}
         title={`Tryout Tingkat ${level.toUpperCase()} · ${tryoutInfo[paket].title}`}
-        questions={packs[paket]}
+        questions={activeQuestions}
         initialMode="simulasi"
         initialSize={TRYOUT_SIZE}
         secondsPerQuestion={seconds}
         back={
-          <Button variant="ghost" asChild>
-            <Link to="/ukp/$level/tryout" params={{ level }}>
-              <ArrowLeft aria-hidden="true" /> Pilih paket tryout
-            </Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="ghost" asChild>
+              <Link to="/ukp/$level/tryout" params={{ level }}>
+                <ArrowLeft aria-hidden="true" /> Semua paket tryout
+              </Link>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShuffleNonce((n) => n + 1)}
+              title="Acak ulang 100 soal baru untuk sesi ini"
+            >
+              <RefreshCw className="size-3.5" aria-hidden="true" /> Acak soal baru
+            </Button>
+          </div>
         }
       />
     );
   }
 
+  const quickPack = tryoutPacks[Math.floor(Math.random() * tryoutPacks.length)] ?? "to-1";
+
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-6">
       <Button variant="ghost" asChild className="self-start">
         <Link to="/ukp/$level" params={{ level }}>
-          <ArrowLeft aria-hidden="true" /> Daftar topik Tingkat {level.toUpperCase()}
+          <ArrowLeft aria-hidden="true" /> Dashboard Tingkat {level.toUpperCase()}
         </Link>
       </Button>
-      <header>
-        <p className="mb-1 text-sm font-medium text-primary">Tryout UKP Tingkat {level.toUpperCase()}</p>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">4 paket tryout</h1>
-        <p className="mt-2 max-w-[65ch] leading-relaxed text-muted-foreground">
-          Paket 1 sampai 3 berisi {TRYOUT_SIZE} soal bertingkat yang tidak saling tumpang tindih. Paket 4
-          meniru ujian sungguhan: bobot mata ujian dan porsi kasus seperti UKP, dengan soal kasus terbaru dan
-          pola tryout Ortax. Isi tiap paket tetap, jadi skor antarpercobaan bisa dibandingkan.
-        </p>
-        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-          <li className="flex items-center gap-1.5">
-            <Clock className="size-4" aria-hidden="true" /> {TRYOUT_SIZE} soal, {minutes} menit
-          </li>
-          <li className="flex items-center gap-1.5">
-            <Flag className="size-4" aria-hidden="true" /> Tandai ragu-ragu
-          </li>
-          <li className="flex items-center gap-1.5">
-            <ListOrdered className="size-4" aria-hidden="true" /> Navigasi nomor soal
-          </li>
-          <li className="flex items-center gap-1.5">
-            <Trophy className="size-4" aria-hidden="true" /> Skor dan pembahasan di akhir
-          </li>
-        </ul>
+
+      <header className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:flex-row sm:items-end sm:justify-between sm:p-6">
+        <div className="min-w-0">
+          <p className="mb-1 text-xs font-semibold tracking-wider text-primary uppercase">
+            Tryout CAT · UKP Tingkat {level.toUpperCase()}
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">12 Paket Tryout Campuran</h1>
+          <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted-foreground">
+            Tidak dibagi berdasarkan mudah, sedang, atau sulit. Setiap paket mencampur seluruh tipe soal
+            (konsep, hitungan, studi kasus, dan pola Ortax) secara proporsional dari{" "}
+            <span className="font-semibold text-foreground tabular-nums">{totalBank} soal</span> bank Tingkat{" "}
+            {level.toUpperCase()}, dan <span className="font-semibold text-foreground">diacak segar setiap kali diakses</span>.
+          </p>
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground sm:text-sm">
+            <li className="flex items-center gap-1.5">
+              <Clock className="size-4 text-primary" aria-hidden="true" /> {TRYOUT_SIZE} soal · {minutes} menit
+            </li>
+            <li className="flex items-center gap-1.5">
+              <Shuffle className="size-4 text-primary" aria-hidden="true" /> Mix semua topik & acak segar
+            </li>
+            <li className="flex items-center gap-1.5">
+              <Flag className="size-4 text-primary" aria-hidden="true" /> Tandai ragu-ragu
+            </li>
+            <li className="flex items-center gap-1.5">
+              <ListOrdered className="size-4 text-primary" aria-hidden="true" /> Navigasi soal & kalkulator
+            </li>
+            <li className="flex items-center gap-1.5">
+              <Trophy className="size-4 text-primary" aria-hidden="true" /> Passing grade 60
+            </li>
+          </ul>
+        </div>
+
+        <Button size="lg" asChild className="shrink-0">
+          <Link to="/ukp/$level/tryout" params={{ level }} search={{ paket: quickPack }}>
+            <Shuffle className="size-4" aria-hidden="true" /> Mulai Tryout Acak
+          </Link>
+        </Button>
       </header>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {tryoutPacks.map((pack) => {
-          const items = packs[pack];
-          const hitung = items.filter((item) => item.kind !== "konsep").length;
-          return (
-            <Link
-              key={pack}
-              to="/ukp/$level/tryout"
-              params={{ level }}
-              search={{ paket: pack }}
-              className="group flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-xs transition-all hover:border-primary/50 hover:shadow-sm"
-            >
-              <span
-                className={cn(
-                  "inline-flex self-start items-center rounded-full px-2.5 py-1 text-[11px] leading-none font-semibold tracking-wide",
-                  accent[pack],
-                )}
-              >
-                {pack.toUpperCase()}
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {tryoutPacks.map((pack, index) => (
+          <Link
+            key={pack}
+            to="/ukp/$level/tryout"
+            params={{ level }}
+            search={{ paket: pack }}
+            className="group flex flex-col gap-2.5 rounded-xl border bg-card p-5 shadow-xs transition-all hover:border-primary/50 hover:shadow-sm"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-primary tabular-nums">
+                TO {String(index + 1).padStart(2, "0")}
               </span>
-              <span className="text-lg font-semibold">{tryoutInfo[pack].title}</span>
-              <span className="text-sm leading-relaxed text-muted-foreground">{tryoutInfo[pack].text}</span>
-              <span className="text-sm text-muted-foreground tabular-nums">
-                {items.length} soal · {hitung} kasus/hitungan
+              <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+                {TRYOUT_SIZE} soal · {minutes} mnt
               </span>
-              <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-semibold text-primary">
-                Mulai tryout <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </span>
-            </Link>
-          );
-        })}
+            </div>
+            <span className="text-base font-semibold text-foreground">{tryoutInfo[pack].title}</span>
+            <span className="text-xs leading-relaxed text-muted-foreground">{tryoutInfo[pack].text}</span>
+            <span className="mt-auto inline-flex items-center gap-1 pt-2 text-xs font-semibold text-primary">
+              Mulai campuran acak{" "}
+              <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </span>
+          </Link>
+        ))}
       </div>
     </div>
   );

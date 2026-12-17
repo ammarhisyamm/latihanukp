@@ -143,12 +143,12 @@ function KilatPage() {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4 sm:p-5">
         <p className="max-w-[55ch] text-sm leading-relaxed text-muted-foreground">
           Sudah selesai membaca? Uji dengan {count} soal paket kilat dalam format simulasi ujian, lalu lanjut
-          ke tryout 4 paket, termasuk paket mirip ujian.
+          ke tryout 12 paket campuran yang selalu diacak segar tiap sesi.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button size="lg" variant="outline" asChild>
             <Link to="/ukp/$level/tryout" params={{ level }}>
-              <Trophy aria-hidden="true" /> Tryout 4 paket
+              <Trophy aria-hidden="true" /> Tryout 12 paket
             </Link>
           </Button>
           <Button size="lg" asChild>

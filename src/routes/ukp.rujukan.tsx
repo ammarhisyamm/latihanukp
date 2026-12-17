@@ -53,9 +53,24 @@ const additionalPractice = [
     "Informasi simulasi CAT resmi untuk kesiapan perangkat, jaringan, dan lingkungan ujian.",
   ],
   [
+    "Platform Tryout & Bank Soal · Ortax",
+    "https://tryout.ortax.org",
+    "Simulasi tryout UKP/UPKP mandiri Tingkat A, B, dan C lengkap dengan bank soal dan pembahasan.",
+  ],
+  [
     "Program Persiapan UKP · Ortax",
     "https://ortax.org/program-persiapan-ukp",
-    "Informasi tryout dan sesi pembahasan untuk Tingkat A, B, dan C.",
+    "Informasi jadwal tryout gratis/member, webinar, dan sesi pembahasan untuk Tingkat A, B, dan C.",
+  ],
+  [
+    "Forum Diskusi Perpajakan · Ortax",
+    "https://forum.ortax.org",
+    "Diskusi soal sulit, kasus praktik Coretax, dan bedah peraturan bersama praktisi serta peserta UKP.",
+  ],
+  [
+    "Database Peraturan Pajak · Ortax",
+    "https://datacenter.ortax.org",
+    "Pusat pencarian UU, PP, PMK, dan PER DJP terbaru (termasuk aturan Coretax dan PMK 55/2026).",
   ],
   [
     "Buku panduan Coretax · DJP",
@@ -91,9 +106,14 @@ const additionalPractice = [
 
 const rules = [
   [
-    "PMK 55/2026",
+    "PMK 55/2026 & PMK 44/2026",
     "https://jdih.kemenkeu.go.id/dok/pmk-55-tahun-2026/files",
-    "Kerangka Uji Kompetensi Perpajakan dan ketentuan profesi kuasa wajib pajak.",
+    "Transformasi USKP menjadi UKP (BPPK) dan UPKP (Asosiasi), SKK 3 tahun, serta aktivasi kuasa/konsultan pajak di Coretax.",
+  ],
+  [
+    "PER-11/PJ/2025 jo. PER-12/PJ/2026",
+    "https://datacenter.ortax.org",
+    "Ketentuan teknis SPT, e-Faktur, dan e-Bupot Coretax (skema replace pembetulan SPT & penandatangan bukti potong oleh pegawai internal).",
   ],
   [
     "PMK 81/2024 dan riwayat perubahan",

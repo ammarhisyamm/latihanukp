@@ -34,7 +34,7 @@ function parseLocation(pathname: string) {
   } else if (level) {
     crumbs.push({ label: `Tingkat ${level.toUpperCase()}`, to: `/ukp/${level}` });
     if (sub === "campuran") crumbs.push({ label: "Latihan & Simulasi" });
-    else if (sub === "tryout") crumbs.push({ label: "Tryout 4 Paket" });
+    else if (sub === "tryout") crumbs.push({ label: "Tryout CAT" });
     else if (sub === "kilat") crumbs.push({ label: "Rangkuman Kilat" });
     else if (sub && sub in ukpTopics) {
       const title = ukpTopics[sub as UkpTopic].title;
@@ -173,10 +173,10 @@ export function UkpShell({ children }: { children: ReactNode }) {
           <NavItem
             to={`/ukp/${activeLevel}/tryout`}
             icon={<Trophy />}
-            label="Tryout 4 Paket"
+            label="Tryout CAT"
             compact={isCompact}
             active={sub === "tryout"}
-            badge="4"
+            badge="12"
           />
           <NavItem
             to={`/ukp/${activeLevel}/campuran?mode=latihan`}

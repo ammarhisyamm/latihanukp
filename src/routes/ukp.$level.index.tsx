@@ -377,8 +377,8 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
             to="/ukp/$level/tryout"
             level={level}
             icon={<Trophy />}
-            title="Tryout 4 Paket"
-            text="Mudah, sedang, sulit, & mirip ujian (100 soal tetap)."
+            title="Tryout 12 Paket"
+            text="100 soal campuran lintas topik, acak segar tiap sesi."
           />
           <CompactAction
             to="/ukp/$level/campuran"
