@@ -44,8 +44,8 @@ function UkpHome() {
           Latihan UKP Tingkat A, B, dan C
         </h1>
         <p className="mt-2.5 max-w-[58ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Rangkuman per butir booklet, kartu hafalan angka penting, latihan soal bergaya tryout
-          Ortax dengan pembahasan, dan simulasi CAT berwaktu.
+          Rangkuman per butir booklet, kartu hafalan angka penting, latihan soal kasus mendalam
+          dengan pembahasan dasar hukum, dan simulasi CAT berwaktu.
         </p>
       </header>
 

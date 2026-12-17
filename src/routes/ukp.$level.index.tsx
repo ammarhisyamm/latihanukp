@@ -386,7 +386,7 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
             search={{ mode: "latihan" }}
             icon={<Shuffle />}
             title="Latihan Fleksibel"
-            text="Pilih topik & pola Ortax dengan pembahasan langsung."
+            text="Pilih topik & paket kasus ujian dengan pembahasan langsung."
           />
           <CompactAction
             to="/ukp/$level/campuran"

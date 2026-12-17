@@ -631,20 +631,20 @@ function Setup({
       </div>
       {ortax.length > 0 && (
         <section
-          aria-labelledby="judul-mirip-ortax"
+          aria-labelledby="judul-kasus-ujian"
           className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-xs sm:p-5"
         >
           <div className="border-b pb-3">
             <p className="text-[11px] font-semibold tracking-wider text-primary uppercase">
               Paket kasus khusus
             </p>
-            <h2 id="judul-mirip-ortax" className="mt-0.5 text-base font-semibold">
-              Latihan mirip Ortax · {filteredOrtax.length}
+            <h2 id="judul-kasus-ujian" className="mt-0.5 text-base font-semibold">
+              Latihan Kasus Ujian · {filteredOrtax.length}
               {filteredOrtax.length !== ortax.length && ` dari ${ortax.length}`} soal
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Kumpulan kasus panjang satu paragraf dengan pola tryout Ortax dan pembahasan dasar
-              hukum. Bisa difilter per topik atau langsung per bagian materi.
+              Kumpulan studi kasus panjang multi-fakta setara ujian CAT dengan pembahasan dasar
+              hukum lengkap. Bisa difilter per topik atau langsung per bagian materi.
             </p>
           </div>
 

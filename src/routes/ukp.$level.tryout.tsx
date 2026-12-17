@@ -95,7 +95,7 @@ function TryoutPage() {
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">12 Paket Tryout Campuran</h1>
           <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted-foreground">
             Tidak dibagi berdasarkan mudah, sedang, atau sulit. Setiap paket mencampur seluruh tipe soal
-            (konsep, hitungan, studi kasus, dan pola Ortax) secara proporsional dari{" "}
+            (konsep, hitungan, dan studi kasus multi-fakta) secara proporsional dari{" "}
             <span className="font-semibold text-foreground tabular-nums">{totalBank} soal</span> bank Tingkat{" "}
             {level.toUpperCase()}, dan <span className="font-semibold text-foreground">diacak segar setiap kali diakses</span>.
           </p>

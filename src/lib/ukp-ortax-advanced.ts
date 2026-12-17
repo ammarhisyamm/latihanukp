@@ -11,8 +11,8 @@ type AdvancedCase = [
   explanation: string,
 ];
 
-const b = "Pembahasan Tryout Ortax UKP B";
-const bella = "TO Ortax Kak Bella · 6 November 2026";
+const b = "Studi Kasus Lanjutan UKP B";
+const bella = "Studi Kasus Komprehensif UKP B";
 const first = "TO 1";
 const second = "TO 2";
 const anita = "TO Kak Anita · 6 November 2026";
