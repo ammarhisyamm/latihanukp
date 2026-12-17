@@ -17,6 +17,7 @@ import { ujianB3 } from "./ujian-b-3";
 import { ujianB4 } from "./ujian-b-4";
 import { ujianB5 } from "./ujian-b-5";
 import { ujianB6 } from "./ujian-b-6";
+import { ujianB7 } from "./ujian-b-7";
 import { ujianC } from "./ujian-c";
 
 const base: Record<UkpTopic, TopicContent> = {
@@ -43,6 +44,7 @@ export const topicContent = Object.fromEntries(
       ...(ujianB4[slug as UkpTopic] ?? []),
       ...(ujianB5[slug as UkpTopic] ?? []),
       ...(ujianB6[slug as UkpTopic] ?? []),
+      ...(ujianB7[slug as UkpTopic] ?? []),
       ...(ujianC[slug as UkpTopic] ?? []),
     ] },
   ]),

@@ -262,6 +262,7 @@ function Setup({
     sections.some((item) => item.id === initialSection) ? initialSection : "",
   );
   const [kinds, setKinds] = useState<QuestionKind[]>([]);
+  const [longStoryOnly, setLongStoryOnly] = useState(false);
   const isMixedExam = (level === "b" || level === "c") && !slug;
   const examWeights = level === "c" ? ukpCExamWeights : ukpBExamWeights;
   const blueprintLabels = level === "c" ? blueprintLabelsC : blueprintLabelsB;
@@ -272,11 +273,16 @@ function Setup({
   const attempted = questions.filter((item) => review[item.id]).length;
   const mastered = questions.filter((item) => review[item.id]?.streak === 3).length;
 
+  const longStoryCount = useMemo(
+    () => questions.filter((item) => item.prompt.length >= 260).length,
+    [questions],
+  );
   const filtered = questions.filter(
     (item) =>
       (!selectedTopics.length || selectedTopics.includes(item.topicSlug)) &&
       (!section || item.section === section) &&
-      (!kinds.length || kinds.includes(item.kind)),
+      (!kinds.length || kinds.includes(item.kind)) &&
+      (!longStoryOnly || item.prompt.length >= 260),
   );
   const pool = mode === "ulang" ? due : filtered;
   const sizes = mode === "simulasi" ? [25, 50, 100] : [10, 20, 40];
@@ -304,7 +310,7 @@ function Setup({
     if (mode === "hitung") return drill && onStart("hitung", pickQuestions(drill(), 20, !slug));
     if (mode === "ulang") return onStart("ulang", due.slice(0, 20));
     const useWeightedExam =
-      mode === "simulasi" && isMixedExam && !kinds.length && !selectedTopics.length;
+      mode === "simulasi" && isMixedExam && !kinds.length && !selectedTopics.length && !longStoryOnly;
     const balance = !slug && selectedTopics.length !== 1;
     const items = useWeightedExam
       ? pickWeightedQuestions(pool, size, examWeights)
@@ -517,9 +523,38 @@ function Setup({
                     </button>
                   );
                 })}
+                {longStoryCount > 0 && (
+                  <button
+                    type="button"
+                    aria-pressed={longStoryOnly}
+                    onClick={() => setLongStoryOnly((prev) => !prev)}
+                    className={cn(
+                      "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs leading-none font-medium transition-colors sm:text-[13px]",
+                      longStoryOnly
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "bg-background hover:border-primary/40 hover:bg-muted/50",
+                    )}
+                  >
+                    <span>Cerita panjang</span>
+                    <span
+                      className={cn(
+                        "rounded-full px-1.5 py-0.5 text-[11px] leading-none tabular-nums",
+                        longStoryOnly
+                          ? "bg-white/20 text-primary-foreground"
+                          : "bg-muted text-muted-foreground",
+                      )}
+                    >
+                      {longStoryCount}
+                    </span>
+                  </button>
+                )}
               </div>
               <span className="text-xs text-muted-foreground">
-                {kinds.length ? "Hanya jenis yang dipilih" : "Semua jenis"}
+                {longStoryOnly
+                  ? "Khusus soal cerita multi-fakta & skenario panjang"
+                  : kinds.length
+                    ? "Hanya jenis yang dipilih"
+                    : "Semua jenis"}
               </span>
             </fieldset>
             <fieldset className="flex flex-col gap-2">
