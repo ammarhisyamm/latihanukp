@@ -296,7 +296,7 @@ export function UkpShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col lg:p-3 lg:pl-0">
         <div className="flex min-h-svh flex-1 flex-col bg-card lg:min-h-0 lg:rounded-2xl lg:border lg:shadow-xs">
           {/* Top Breadcrumb / Mobile Header Bar */}
-          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-card/95 px-4 backdrop-blur-sm sm:px-6 lg:rounded-t-2xl">
+          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-card/95 px-3 backdrop-blur-sm sm:gap-3 sm:px-6 lg:rounded-t-2xl">
             <div className="flex min-w-0 items-center gap-2.5">
               <button
                 type="button"
@@ -368,13 +368,13 @@ export function UkpShell({ children }: { children: ReactNode }) {
           <main
             id="ukp-content"
             tabIndex={-1}
-            className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 outline-none sm:px-7 sm:py-8"
+            className="mx-auto w-full max-w-5xl flex-1 px-3.5 py-5 outline-none sm:px-7 sm:py-8"
           >
             {children}
           </main>
 
-          <footer className="border-t px-4 py-4 text-xs text-muted-foreground sm:px-7">
-            <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
+          <footer className="border-t px-3.5 py-4 text-xs text-muted-foreground sm:px-7">
+            <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-1.5 sm:flex-row sm:items-center sm:gap-2">
               <p>Taksa · Persiapan UKP Tingkat A, B, dan C</p>
               <Link to="/ukp/rujukan" className="font-medium text-primary underline underline-offset-4">
                 Kisi-kisi & sumber aturan

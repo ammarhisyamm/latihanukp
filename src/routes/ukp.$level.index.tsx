@@ -161,7 +161,7 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
       </header>
 
       {/* Finpoint-style Double-Layered KPI Stat Cards */}
-      <section aria-label="Ringkasan progres" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Ringkasan progres" className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
         <KpiCard
           title="Soal Dikuasai"
           value={String(totalMastered)}
@@ -200,7 +200,7 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
 
       {/* Visual Progress Bar Chart (Finpoint "Money Flow" style) + Quick Launch */}
       <section className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
-        <div className="flex flex-col rounded-2xl border bg-card p-5">
+        <div className="flex flex-col rounded-2xl border bg-card p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-foreground">
@@ -254,7 +254,7 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
           </div>
 
           <div className="mt-4 overflow-x-auto pb-1">
-            <div className="min-w-[26rem] sm:min-w-0">
+            <div className={cn(topics.length > 6 ? "min-w-[34rem] md:min-w-0" : "min-w-[24rem] sm:min-w-0")}>
               {/* Plot area: 5 gridlines (100/75/50/25/0 atau skala soal) + batang rata 0 */}
               <div className="relative h-52">
                 <div
@@ -341,7 +341,10 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
               Total <strong className="font-semibold text-foreground">{totalQuestions} soal</strong>{" "}
               · <strong className="font-semibold text-foreground">{totalCards} kartu hafalan</strong>
             </span>
-            <span>Klik batang mata uji untuk langsung mulai latihan</span>
+            <span className="hidden sm:inline">Klik batang mata uji untuk langsung mulai latihan</span>
+            {topics.length > 6 && (
+              <span className="text-[11px] text-primary md:hidden">Geser grafik →</span>
+            )}
           </div>
         </div>
 
@@ -537,15 +540,15 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
               return (
                 <li
                   key={result.at}
-                  className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5"
+                  className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5"
                 >
-                  <span className="min-w-0">
+                  <span className="min-w-0 break-words">
                     <span className="font-medium text-foreground">
                       {modeName[result.mode] ?? result.mode}
                     </span>
                     <span className="text-muted-foreground"> · {result.scope}</span>
                   </span>
-                  <span className="flex items-center gap-3 text-xs text-muted-foreground tabular-nums">
+                  <span className="flex shrink-0 items-center justify-between gap-3 text-xs text-muted-foreground tabular-nums sm:justify-end">
                     {new Date(result.at).toLocaleDateString("id-ID", {
                       day: "numeric",
                       month: "short",
@@ -587,19 +590,19 @@ function KpiCard({
   icon: ReactNode;
 }) {
   return (
-    <div className="flex flex-col rounded-2xl border bg-muted/45 p-1.5">
-      <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs font-medium text-muted-foreground">
-        <span>{title}</span>
-        <span className="text-muted-foreground/70" aria-hidden="true">
+    <div className="flex min-w-0 flex-col rounded-2xl border bg-muted/45 p-1 sm:p-1.5">
+      <div className="flex items-center justify-between gap-1.5 px-2 py-1 text-[11px] font-medium text-muted-foreground sm:px-2.5 sm:py-1.5 sm:text-xs">
+        <span className="truncate">{title}</span>
+        <span className="shrink-0 text-muted-foreground/70" aria-hidden="true">
           {icon}
         </span>
       </div>
-      <div className="flex flex-1 flex-col justify-between gap-2 rounded-xl border bg-card p-3.5 shadow-xs">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="text-2xl font-bold tracking-tight tabular-nums">{value}</span>
+      <div className="flex flex-1 flex-col justify-between gap-1.5 rounded-xl border bg-card p-2.5 shadow-xs sm:gap-2 sm:p-3.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-1.5">
+          <span className="text-xl font-bold tracking-tight tabular-nums sm:text-2xl">{value}</span>
           <span
             className={cn(
-              "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] leading-none font-semibold tabular-nums",
+              "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] leading-none font-semibold tabular-nums sm:text-[11px]",
               badgeTone === "primary" && "bg-primary/10 text-primary",
               badgeTone === "ok" && "bg-[var(--soft-green)] text-[var(--green-ink)]",
               badgeTone === "warn" && "bg-[var(--brand-orange-soft)] text-[var(--orange-ink)]",
@@ -609,7 +612,7 @@ function KpiCard({
             {badge}
           </span>
         </div>
-        <p className="text-xs text-muted-foreground tabular-nums">{sub}</p>
+        <p className="text-[11px] text-muted-foreground tabular-nums sm:text-xs">{sub}</p>
       </div>
     </div>
   );

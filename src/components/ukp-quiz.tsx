@@ -481,7 +481,7 @@ function Setup({
               </div>
             </fieldset>
           )}
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className={cn("grid gap-5", sections.length > 0 ? "md:grid-cols-3" : "md:grid-cols-2")}>
             {sections.length > 0 && (
               <label className="flex min-w-0 flex-col gap-2 text-sm font-semibold">
                 Bagian materi
@@ -1035,11 +1035,21 @@ function Runner({
                 );
               })}
             </ol>
+            {exam && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3 w-full"
+                onClick={() => (answered < run.items.length ? setConfirming(true) : onFinish(run))}
+              >
+                Kumpulkan jawaban
+              </Button>
+            )}
           </div>
         )}
 
         {showCalc && (
-          <div className="max-w-xs">
+          <div className="w-full max-w-xs">
             <UkpCalculator onClose={() => setShowCalc(false)} />
           </div>
         )}
@@ -1083,7 +1093,7 @@ function Runner({
                 disabled={checked}
                 onClick={() => choose(i)}
                 className={cn(
-                  "flex min-h-13 w-full items-start gap-3 rounded-xl border bg-background px-3.5 py-3 text-left text-[15px] leading-relaxed transition-colors",
+                  "flex min-h-12 w-full items-start gap-2.5 rounded-xl border bg-background px-3 py-2.5 text-left text-sm leading-relaxed transition-colors sm:min-h-13 sm:gap-3 sm:px-3.5 sm:py-3 sm:text-[15px]",
                   !checked && "hover:border-primary/50 hover:bg-primary/[0.04]",
                   selected &&
                     !checked &&
@@ -1190,7 +1200,7 @@ function Runner({
         </p>
       </section>
 
-      <aside className="rounded-xl border bg-card p-4 lg:sticky lg:top-20">
+      <aside className="hidden rounded-xl border bg-card p-4 lg:sticky lg:top-20 lg:block">
         <h2 className="mb-1 text-sm font-semibold">Navigasi soal</h2>
         <p className="mb-3 text-xs text-muted-foreground tabular-nums">
           {exam ? `${answered} dijawab` : `${run.checked.filter(Boolean).length} diperiksa`} dari{" "}
@@ -1424,7 +1434,7 @@ function Result({
             Waktu {clock(seconds)} · {rows.filter((row) => row.chosen === undefined).length} tidak
             dijawab
           </p>
-          <div className="mt-2 flex flex-wrap justify-center gap-2 md:justify-start">
+          <div className="mt-2 grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-center md:justify-start">
             <Button
               size="lg"
               onClick={() => onRetryWrong(wrong.map((row) => row.item))}

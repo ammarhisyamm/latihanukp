@@ -184,9 +184,9 @@ const rules = [
 
 function UkpReferences() {
   return (
-    <div className="flex max-w-3xl flex-col gap-8">
+    <div className="flex min-w-0 max-w-3xl flex-col gap-6 sm:gap-8">
       <header>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Rujukan latihan UKP</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">Rujukan latihan UKP</h1>
         <p className="mt-3 max-w-[66ch] leading-relaxed text-muted-foreground">
           Soal kasus ditulis ulang dengan data baru. Arsip USKP dan tryout publik dipakai untuk
           melihat pola soal, sementara cakupan dan pembahasan mengikuti booklet Tingkat A dan B

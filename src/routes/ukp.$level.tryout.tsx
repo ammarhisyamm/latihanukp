@@ -118,7 +118,7 @@ function TryoutPage() {
           </ul>
         </div>
 
-        <Button size="lg" asChild className="shrink-0">
+        <Button size="lg" asChild className="w-full shrink-0 sm:w-auto">
           <Link to="/ukp/$level/tryout" params={{ level }} search={{ paket: quickPack }}>
             <Shuffle className="size-4" aria-hidden="true" /> Mulai Tryout Acak
           </Link>
@@ -132,7 +132,7 @@ function TryoutPage() {
             to="/ukp/$level/tryout"
             params={{ level }}
             search={{ paket: pack }}
-            className="group flex flex-col gap-2.5 rounded-xl border bg-card p-5 shadow-xs transition-all hover:border-primary/50 hover:shadow-sm"
+            className="group flex flex-col gap-2.5 rounded-xl border bg-card p-4 shadow-xs transition-all hover:border-primary/50 hover:shadow-sm sm:p-5"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-primary tabular-nums">
