@@ -20,6 +20,11 @@ const levelMeta = {
     summary:
       "Mencakup seluruh materi Tingkat A ditambah PPh Badan, Akuntansi Perpajakan, dan PBB-P5L.",
   },
+  c: {
+    badge: "Mahir · PMA, BUT & Pajak Internasional",
+    summary:
+      "Cakupan penuh Tingkat B ditambah Pajak Internasional: P3B, BUT/BPT, Transfer Pricing, CFC, MAP/APA, dan GMT 15%.",
+  },
 } as const;
 
 function UkpHome() {
@@ -33,7 +38,7 @@ function UkpHome() {
         <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">Belajar UKP</h1>
         <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-muted-foreground">
           Rangkuman per butir booklet, kartu hafalan angka penting, latihan soal bergaya tryout
-          Ortax dengan pembahasan, dan simulasi CAT berwaktu untuk Tingkat A dan B.
+          Ortax dengan pembahasan, dan simulasi CAT berwaktu untuk Tingkat A, B, dan C.
         </p>
       </header>
 
@@ -41,8 +46,8 @@ function UkpHome() {
         <h2 id="ukp-levels" className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
           Pilih tingkat ujian
         </h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {(["a", "b"] as const).map((level) => {
+        <div className="grid gap-4 md:grid-cols-3">
+          {(["a", "b", "c"] as const).map((level) => {
             const topics = levelTopics(level);
             const totalQuestions = levelPool(level).length;
             const totalCards = topics.reduce((sum, topic) => sum + topic.flashcards.length, 0);
@@ -77,7 +82,7 @@ function UkpHome() {
                     </div>
                   </dl>
                 </div>
-                <Button variant={level === "b" ? "default" : "outline"} size="lg" asChild className="w-full">
+                <Button variant={level === "c" ? "default" : "outline"} size="lg" asChild className="w-full">
                   <Link to="/ukp/$level" params={{ level }}>
                     Buka Tingkat {level.toUpperCase()} <ArrowRight aria-hidden="true" />
                   </Link>

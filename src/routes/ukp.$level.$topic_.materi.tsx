@@ -3,7 +3,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, ChevronDown, ListChecks } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UkpFlashcards } from "@/components/ukp-flashcards";
-import { findUkpTopic, getUkpTopic, isUkpLevel, ukpHead, ukpTopics, type UkpTopicData } from "@/lib/ukp";
+import { findUkpTopic, getUkpTopic, isUkpLevel, ukpHead, ukpTopics, type UkpLevel, type UkpTopicData } from "@/lib/ukp";
 import { loadUnderstood, setUnderstood } from "@/lib/ukp-practice";
 import { cn } from "@/lib/utils";
 
@@ -123,7 +123,7 @@ function Summary({
   onToggle,
 }: {
   topic: UkpTopicData;
-  level: "a" | "b";
+  level: UkpLevel;
   understood: string[];
   done: number;
   counts: Map<string, number>;
@@ -203,9 +203,9 @@ function Summary({
                 <h2 id={`judul-${section.id}`} className="text-lg font-semibold text-balance">
                   {section.title}
                 </h2>
-                {section.bookletItem?.[level] && (
+                {section.bookletItem?.[level === "a" ? "a" : "b"] && (
                   <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs leading-none font-medium whitespace-nowrap text-muted-foreground">
-                    Butir {section.bookletItem[level]}
+                    Butir {section.bookletItem[level === "a" ? "a" : "b"]}
                     {section.bookletPage && ` · hlm. ${section.bookletPage}`}
                   </span>
                 )}

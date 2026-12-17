@@ -372,11 +372,12 @@ const patterns = {
       ];
     }),
   ],
-} satisfies Record<UkpTopic, Pattern[]>;
+} satisfies Partial<Record<UkpTopic, Pattern[]>>;
 
 export const calculationVariants = 32;
 
 function variant(level: UkpLevel, topic: UkpTopic, item: Pattern, n: number): Question {
+  const effective: "a" | "b" = level === "a" ? "a" : "b";
   const [prompt, amount, wrong, working] = item.solve(n);
   const options = [...new Set([amount, ...wrong].map((value) => rp(Math.round(value))))];
   for (let offset = 1; options.length < 4; offset++) {
@@ -391,14 +392,16 @@ function variant(level: UkpLevel, topic: UkpTopic, item: Pattern, n: number): Qu
     options: [options[0]!, options[1]!, options[2]!, options[3]!],
     answer: 0,
     explanation: `${working} Hasilnya ${rp(amount)}.`,
-    bookletItem: item.items[level]!,
-    bookletPage: getBookletItems(level, topic).find(([number]) => number === item.items[level])?.[2],
+    bookletItem: item.items[effective]!,
+    bookletPage: getBookletItems(effective, topic).find(([number]) => number === item.items[effective])?.[2],
     legalSource: { label: item.rule, href: item.href },
   };
 }
 
 function levelPatterns(level: UkpLevel, topic: UkpTopic) {
-  return patterns[topic].filter((item) => item.levels.includes(level));
+  const effective: "a" | "b" = level === "a" ? "a" : "b";
+  const list: Pattern[] = (patterns as Partial<Record<UkpTopic, Pattern[]>>)[topic] ?? [];
+  return list.filter((item) => item.levels.includes(effective));
 }
 
 /** Semua variasi angka (dipakai pengujian kunci). Tidak masuk bank soal utama. */

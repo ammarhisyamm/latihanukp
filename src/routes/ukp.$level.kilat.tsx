@@ -43,9 +43,13 @@ const tones: Record<KilatTopic["tone"], { bar: string; chip: string; soft: strin
 
 function KilatPage() {
   const { level } = Route.useLoaderData();
+  const effective: "a" | "b" = level === "a" ? "a" : "b";
   const topics = kilatTopics
     .filter((item) => findUkpTopic(level, item.topic))
-    .map((item) => ({ ...item, blocks: item.blocks.filter((block) => block.levels.includes(level)) }))
+    .map((item) => ({
+      ...item,
+      blocks: item.blocks.filter((block) => block.levels.includes(effective) || block.levels.includes(level)),
+    }))
     .filter((item) => item.blocks.length > 0);
   const corrections = kilatCorrections.filter((item) => findUkpTopic(level, item.topic));
   const count = levelPool(level).filter((question) => question.id.startsWith(KILAT_PREFIX)).length;

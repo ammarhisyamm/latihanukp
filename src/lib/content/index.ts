@@ -5,6 +5,7 @@ import beaMeterai from "./bea-meterai";
 import { kilatQuestions } from "./kilat";
 import { kilatQuestions2 } from "./kilat-2";
 import kup from "./kup";
+import pajakInternasional from "./pajak-internasional";
 import pbb from "./pbb-p5l";
 import badan from "./pph-badan";
 import orangPribadi from "./pph-orang-pribadi";
@@ -15,6 +16,7 @@ import { ujianB2 } from "./ujian-b-2";
 import { ujianB3 } from "./ujian-b-3";
 import { ujianB4 } from "./ujian-b-4";
 import { ujianB5 } from "./ujian-b-5";
+import { ujianC } from "./ujian-c";
 
 const base: Record<UkpTopic, TopicContent> = {
   "bea-meterai": beaMeterai,
@@ -25,6 +27,7 @@ const base: Record<UkpTopic, TopicContent> = {
   "pbb-p5l": pbb,
   "akuntansi-perpajakan": akuntansi,
   "pph-badan": badan,
+  "pajak-internasional": pajakInternasional,
 };
 
 /** Bank per topik, ditambah paket Rangkuman kilat dan kasus mirip ujian UKP B di akhir tiap topik. */
@@ -38,6 +41,7 @@ export const topicContent = Object.fromEntries(
       ...(ujianB3[slug as UkpTopic] ?? []),
       ...(ujianB4[slug as UkpTopic] ?? []),
       ...(ujianB5[slug as UkpTopic] ?? []),
+      ...(ujianC[slug as UkpTopic] ?? []),
     ] },
   ]),
 ) as unknown as Record<UkpTopic, TopicContent>;

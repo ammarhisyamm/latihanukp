@@ -27,8 +27,8 @@ export const tryoutInfo: Record<TryoutPack, { title: string; text: string }> = {
   },
 };
 
-/** Waktu simulasi per soal: UKP B 180 menit untuk 100 soal; Tingkat A 2 menit per soal. */
-export const tryoutSecondsPerQuestion: Record<UkpLevel, number> = { a: 120, b: 108 };
+/** Waktu simulasi per soal: UKP B & C 180 menit untuk 100 soal; Tingkat A 2 menit per soal. */
+export const tryoutSecondsPerQuestion: Record<UkpLevel, number> = { a: 120, b: 108, c: 108 };
 
 /** Bobot mata ujian UKP B (per 100 soal), mengikuti sebaran tryout yang beredar. */
 const examWeightB: Record<string, number> = {
@@ -40,6 +40,19 @@ const examWeightB: Record<string, number> = {
   "pph-orang-pribadi": 10,
   "pbb-p5l": 5,
   "bea-meterai": 5,
+};
+
+/** Bobot mata ujian UKP C (per 100 soal), menitikberatkan Pajak Internasional & PPh Badan lanjutan. */
+const examWeightC: Record<string, number> = {
+  "pajak-internasional": 25,
+  "pph-badan": 18,
+  "akuntansi-perpajakan": 14,
+  "pph-potong-pungut": 12,
+  kup: 10,
+  ppn: 10,
+  "pph-orang-pribadi": 5,
+  "pbb-p5l": 3,
+  "bea-meterai": 3,
 };
 
 export const TRYOUT_SIZE = 100;
@@ -102,7 +115,11 @@ export function tryoutPacksFor(level: UkpLevel): Record<TryoutPack, PracticeItem
 }
 
 const priority = (item: PracticeItem) =>
-  item.id.startsWith("ub-") || item.id.startsWith("ortax-") ? 0 : 1;
+  item.id.startsWith("uc-") || item.id.startsWith("pi-")
+    ? 0
+    : item.id.startsWith("ub-") || item.id.startsWith("ortax-")
+      ? 1
+      : 2;
 
 function examPack(level: UkpLevel, byTopic: Map<string, PracticeItem[]>, total: number) {
   const picked: PracticeItem[] = [];
@@ -111,7 +128,9 @@ function examPack(level: UkpLevel, byTopic: Map<string, PracticeItem[]>, total: 
     const quota =
       level === "b"
         ? (examWeightB[topic] ?? 0)
-        : Math.floor((TRYOUT_SIZE * items.length) / Math.max(1, total));
+        : level === "c"
+          ? (examWeightC[topic] ?? 0)
+          : Math.floor((TRYOUT_SIZE * items.length) / Math.max(1, total));
     const ordered = [...items].sort(
       (a, b) => priority(a) - priority(b) || hash(`ujian:${a.id}`) - hash(`ujian:${b.id}`),
     );

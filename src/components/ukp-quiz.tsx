@@ -28,6 +28,7 @@ import {
   rememberQuestion,
   saveResult,
   ukpBExamWeights,
+  ukpCExamWeights,
   withShuffledOptions,
   type PracticeItem,
   type ReviewHistory,
@@ -49,7 +50,7 @@ function perQuestionLabel(seconds: number) {
   return `${(seconds / 60).toLocaleString("id-ID", { maximumFractionDigits: 2 })} menit`;
 }
 
-const blueprintLabels: [string, string, number][] = [
+const blueprintLabelsB: [string, string, number][] = [
   ["pph-badan", "PPh Badan", ukpBExamWeights["pph-badan"]!],
   ["pph-potong-pungut", "Potput", ukpBExamWeights["pph-potong-pungut"]!],
   ["kup", "KUP/PPSP", ukpBExamWeights["kup"]!],
@@ -58,6 +59,18 @@ const blueprintLabels: [string, string, number][] = [
   ["pph-orang-pribadi", "PPh OP", ukpBExamWeights["pph-orang-pribadi"]!],
   ["pbb-p5l", "PBB-P5L", ukpBExamWeights["pbb-p5l"]!],
   ["bea-meterai", "Meterai", ukpBExamWeights["bea-meterai"]!],
+];
+
+const blueprintLabelsC: [string, string, number][] = [
+  ["pajak-internasional", "Pajak Internasional", ukpCExamWeights["pajak-internasional"]!],
+  ["pph-badan", "PPh Badan", ukpCExamWeights["pph-badan"]!],
+  ["akuntansi-perpajakan", "Akuntansi", ukpCExamWeights["akuntansi-perpajakan"]!],
+  ["pph-potong-pungut", "Potput", ukpCExamWeights["pph-potong-pungut"]!],
+  ["kup", "KUP/PPSP", ukpCExamWeights["kup"]!],
+  ["ppn", "PPN", ukpCExamWeights["ppn"]!],
+  ["pph-orang-pribadi", "PPh OP", ukpCExamWeights["pph-orang-pribadi"]!],
+  ["pbb-p5l", "PBB-P5L", ukpCExamWeights["pbb-p5l"]!],
+  ["bea-meterai", "Meterai", ukpCExamWeights["bea-meterai"]!],
 ];
 
 type SectionOption = { id: string; title: string };
@@ -249,9 +262,11 @@ function Setup({
     sections.some((item) => item.id === initialSection) ? initialSection : "",
   );
   const [kinds, setKinds] = useState<QuestionKind[]>([]);
-  const isMixedB = level === "b" && !slug;
+  const isMixedExam = (level === "b" || level === "c") && !slug;
+  const examWeights = level === "c" ? ukpCExamWeights : ukpBExamWeights;
+  const blueprintLabels = level === "c" ? blueprintLabelsC : blueprintLabelsB;
   const [size, setSize] = useState(
-    initialSize ?? (mode === "simulasi" ? (isMixedB ? 100 : 50) : 10),
+    initialSize ?? (mode === "simulasi" ? (isMixedExam ? 100 : 50) : 10),
   );
   const due = dueQuestions(questions, review, questions.length);
   const attempted = questions.filter((item) => review[item.id]).length;
@@ -269,7 +284,7 @@ function Setup({
 
   function chooseMode(next: QuizMode) {
     setMode(next);
-    setSize(next === "simulasi" ? (isMixedB ? 100 : 50) : 10);
+    setSize(next === "simulasi" ? (isMixedExam ? 100 : 50) : 10);
   }
 
   function toggleTopic(target: string) {
@@ -288,11 +303,11 @@ function Setup({
   function begin() {
     if (mode === "hitung") return drill && onStart("hitung", pickQuestions(drill(), 20, !slug));
     if (mode === "ulang") return onStart("ulang", due.slice(0, 20));
-    const useWeightedB =
-      mode === "simulasi" && isMixedB && !kinds.length && !selectedTopics.length;
+    const useWeightedExam =
+      mode === "simulasi" && isMixedExam && !kinds.length && !selectedTopics.length;
     const balance = !slug && selectedTopics.length !== 1;
-    const items = useWeightedB
-      ? pickWeightedQuestions(pool, size, ukpBExamWeights)
+    const items = useWeightedExam
+      ? pickWeightedQuestions(pool, size, examWeights)
       : pickQuestions(pool, size, balance);
     onStart(mode, items, mode === "simulasi" ? items.length * secondsPerQuestion : undefined);
   }
@@ -313,9 +328,9 @@ function Setup({
     {
       id: "simulasi",
       icon: <GraduationCap aria-hidden="true" />,
-      label: isMixedB ? "Simulasi CAT UKP B" : "Simulasi ujian",
-      text: isMixedB
-        ? `Format resmi 100 soal · 180 menit · bobot proporsional 8 mata uji. Batas lulus ${passingGrade}.`
+      label: isMixedExam ? `Simulasi CAT UKP ${level.toUpperCase()}` : "Simulasi ujian",
+      text: isMixedExam
+        ? `Format resmi 100 soal · 180 menit · bobot proporsional ${level === "c" ? 9 : 8} mata uji. Batas lulus ${passingGrade}.`
         : `Waktu berjalan ${perQuestionLabel(secondsPerQuestion)} per soal. Pembahasan muncul setelah selesai. Batas lulus ${passingGrade}.`,
     },
     {
@@ -538,14 +553,14 @@ function Setup({
         </div>
       )}
 
-      {mode === "simulasi" && isMixedB && !kinds.length && !selectedTopics.length && (
+      {mode === "simulasi" && isMixedExam && !kinds.length && !selectedTopics.length && (
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
           <p className="font-semibold text-foreground">
-            Proporsi 8 mata uji Simulasi CAT UKP Tingkat B
+            Proporsi {level === "c" ? 9 : 8} mata uji Simulasi CAT UKP Tingkat {level.toUpperCase()}
           </p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            Soal ditarik proporsional mengikuti komposisi kisi-kisi BPPK dan booklet Tingkat B,
-            dilengkapi kalkulator bantu hitung di layar.
+            Soal ditarik proporsional mengikuti komposisi kisi-kisi BPPK Tingkat{" "}
+            {level.toUpperCase()}, dilengkapi kalkulator bantu hitung di layar.
           </p>
           <ul className="mt-2.5 flex flex-wrap gap-1.5 text-xs tabular-nums">
             {blueprintLabels.map(([id, label, pct]) => (

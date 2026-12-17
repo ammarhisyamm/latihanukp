@@ -17,22 +17,23 @@ export function UkpShell({ children }: { children: ReactNode }) {
             <BookOpen className="size-5 text-primary" aria-hidden="true" />
             <span>Belajar UKP</span>
           </Link>
-          <nav aria-label="Navigasi utama" className="flex items-center gap-1 text-sm">
-            {(["a", "b"] as const).map((level) => (
+          <nav aria-label="Navigasi utama" className="flex items-center gap-0.5 text-sm sm:gap-1">
+            {(["a", "b", "c"] as const).map((level) => (
               <Link
                 key={level}
                 to="/ukp/$level"
                 params={{ level }}
                 activeOptions={{ exact: false }}
-                className="rounded-md px-2.5 py-2 whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="rounded-md px-2 py-2 whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:px-2.5"
                 activeProps={{ className: "bg-muted font-semibold text-foreground" }}
               >
-                Tingkat {level.toUpperCase()}
+                <span className="sm:hidden">UKP {level.toUpperCase()}</span>
+                <span className="hidden sm:inline">Tingkat {level.toUpperCase()}</span>
               </Link>
             ))}
             <Link
               to="/ukp/rujukan"
-              className="rounded-md px-2.5 py-2 whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="rounded-md px-2 py-2 whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:px-2.5"
               activeProps={{ className: "bg-muted font-semibold text-foreground" }}
             >
               Rujukan

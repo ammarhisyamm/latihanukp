@@ -98,9 +98,14 @@ export function pickQuestions(pool: PracticeItem[], size: number, balanceTopics:
   return diversify(shuffled(selected));
 }
 
-/** Soal latihan mirip Ortax: kasus lanjutan pola Ortax dan paket kasus mirip ujian UKP B. */
+/** Soal latihan mirip Ortax: kasus lanjutan pola Ortax, paket kasus mirip ujian UKP B, dan kasus lanjutan UKP C. */
 export function isOrtaxStyle(item: Pick<Question, "id">) {
-  return item.id.startsWith("ortax-pattern-") || item.id.startsWith("ub-");
+  return (
+    item.id.startsWith("ortax-pattern-") ||
+    item.id.startsWith("ub-") ||
+    item.id.startsWith("uc-") ||
+    item.id.startsWith("pi-")
+  );
 }
 
 /**
@@ -116,6 +121,22 @@ export const ukpBExamWeights: Record<string, number> = {
   "pph-orang-pribadi": 7,
   "pbb-p5l": 6,
   "bea-meterai": 4,
+};
+
+/**
+ * Bobot proporsional 9 mata uji untuk Simulasi Resmi UKP Tingkat C (total 100%).
+ * Menitikberatkan Pajak Internasional, PPh Badan (PMA/BUT), dan Akuntansi Perpajakan lanjutan.
+ */
+export const ukpCExamWeights: Record<string, number> = {
+  "pajak-internasional": 25,
+  "pph-badan": 18,
+  "akuntansi-perpajakan": 14,
+  "pph-potong-pungut": 12,
+  kup: 10,
+  ppn: 10,
+  "pph-orang-pribadi": 5,
+  "pbb-p5l": 3,
+  "bea-meterai": 3,
 };
 
 /**

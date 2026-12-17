@@ -42,13 +42,13 @@ describe("bank konten UKP", () => {
   });
 
   it("menautkan butir booklet yang ada dan memberi tiap bagian soal latihan", () => {
-    for (const level of ["a", "b"] as const) {
+    for (const level of ["a", "b", "c"] as const) {
       for (const slug of ukpLevels[level]) {
         const topic = getUkpTopic(level, slug)!;
         const numbers = new Set(getBookletItems(level, slug).map(([number]) => number));
         expect(topic.summary.length, `${level}/${slug}`).toBeGreaterThan(0);
         for (const section of topic.summary) {
-          const item = section.bookletItem?.[level];
+          const item = section.bookletItem?.[level === "a" ? "a" : "b"];
           if (item) expect(numbers.has(item), `${level}/${slug}/${section.id}: ${item}`).toBe(true);
           expect(
             topic.questions.some((question) => question.section === section.id),

@@ -112,9 +112,11 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
             Tingkat {level.toUpperCase()}
           </h1>
           <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {level === "b"
-              ? "Cakupan lengkap 8 mata uji (Orang Pribadi, Badan DN, Akuntansi Perpajakan, dan PBB-P5L) mengacu pada format CAT BPPK, Coretax, dan PMK terbaru."
-              : "Cakupan 5 mata uji dasar perpajakan Orang Pribadi, KUP, Potput, PPN, dan Bea Meterai."}
+            {level === "c"
+              ? "Cakupan penuh 9 mata uji (termasuk Pajak Internasional, P3B, BUT, Transfer Pricing, CFC, MAP/APA, dan Pillar Two) mengacu pada format CAT BPPK, Coretax, dan PMK terbaru."
+              : level === "b"
+                ? "Cakupan lengkap 8 mata uji (Orang Pribadi, Badan DN, Akuntansi Perpajakan, dan PBB-P5L) mengacu pada format CAT BPPK, Coretax, dan PMK terbaru."
+                : "Cakupan 5 mata uji dasar perpajakan Orang Pribadi, KUP, Potput, PPN, dan Bea Meterai."}
           </p>
         </div>
         <dl className="grid shrink-0 grid-cols-3 gap-2 rounded-xl bg-muted/60 p-3 text-center tabular-nums sm:gap-4 sm:px-5">
@@ -148,7 +150,11 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
             Simulasi & Tryout Ujian
           </h2>
           <span className="text-xs text-muted-foreground tabular-nums">
-            {level === "b" ? "Format CAT BPPK: 100 soal · 180 menit · Lulus 60" : "Berwaktu · Batas lulus 60"}
+            {level === "c"
+              ? "Format CAT BPPK: 100 soal · 180 menit · 9 mata uji · Lulus 60"
+              : level === "b"
+                ? "Format CAT BPPK: 100 soal · 180 menit · Lulus 60"
+                : "Berwaktu · Batas lulus 60"}
           </span>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
@@ -167,12 +173,18 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
               </span>
               <div className="min-w-0">
                 <p className="text-lg font-semibold leading-snug">
-                  {level === "b" ? "Simulasi CAT UKP B" : "Simulasi Ujian Acak"}
+                  {level === "c"
+                    ? "Simulasi CAT UKP C"
+                    : level === "b"
+                      ? "Simulasi CAT UKP B"
+                      : "Simulasi Ujian Acak"}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-white/85">
-                  {level === "b"
-                    ? "Soal baru acak tiap sesi dengan bobot proporsional 8 mata uji (100 soal · 180 menit) plus kalkulator CAT."
-                    : "Latihan berwaktu lintas semua topik dengan urutan soal acak setiap sesi dan pembahasan di akhir."}
+                  {level === "c"
+                    ? "Soal baru acak tiap sesi dengan bobot proporsional 9 mata uji (Pajak Internasional 25% · 100 soal · 180 menit) plus kalkulator CAT."
+                    : level === "b"
+                      ? "Soal baru acak tiap sesi dengan bobot proporsional 8 mata uji (100 soal · 180 menit) plus kalkulator CAT."
+                      : "Latihan berwaktu lintas semua topik dengan urutan soal acak setiap sesi dan pembahasan di akhir."}
                 </p>
               </div>
             </div>
@@ -229,7 +241,7 @@ function LevelDashboard({ level }: { level: UkpLevel }) {
             level={level}
             icon={<Zap />}
             title="Rangkuman kilat"
-            text={`Inti materi 1 halaman (TER, natura, sengketa${level === "b" ? ", 31E" : ""}) + koreksi infografis.`}
+            text={`Inti materi 1 halaman (TER, natura, sengketa${level !== "a" ? ", 31E" : ""}) + koreksi infografis.`}
           />
           <QuickCard
             to="/ukp/$level/campuran"

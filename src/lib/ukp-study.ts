@@ -16,7 +16,7 @@ const meterai = "https://jdih.kemenkeu.go.id/dok/uu-10-tahun-2020";
 const ter = "https://jdih.kemenkeu.go.id/dok/pmk-168-tahun-2023/summary";
 const ppn = "https://jdih.kemenkeu.go.id/dok/pmk-131-tahun-2024/summary";
 
-const guides: Record<UkpTopic, StudyGuide[]> = {
+const guides: Partial<Record<UkpTopic, StudyGuide[]>> = {
   "bea-meterai": [
     {
       title: "Hitung dokumen yang menjadi objek",
@@ -576,8 +576,49 @@ const guides: Record<UkpTopic, StudyGuide[]> = {
       ],
     },
   ],
+  "pajak-internasional": [
+    {
+      title: "Branch Profit Tax (BPT) Bentuk Usaha Tetap",
+      concept:
+        "PKP BUT setelah dikurangi PPh Badan dikenai PPh Pasal 26 ayat (4) sebesar 20% atau tarif P3B, kecuali seluruhnya ditanamkan kembali di Indonesia sesuai syarat PMK 14/PMK.03/2011.",
+      formula: [
+        "PPh Badan BUT = 22% × PKP BUT",
+        "Laba setelah pajak = PKP BUT − PPh Badan BUT",
+        "Branch Profit Tax = Tarif (20% atau P3B) × Laba setelah pajak",
+      ],
+      scenario:
+        "BUT dari negara mitra P3B (tarif BPT 10%, Form DGT sah) memperoleh PKP Rp1.000 juta dan tidak menanamkan kembali labanya di Indonesia.",
+      steps: [
+        "Hitung PPh Badan: 22% × Rp1.000 juta = Rp220 juta.",
+        "Hitung PKP setelah PPh Badan: Rp1.000 juta − Rp220 juta = Rp780 juta.",
+        "Hitung BPT sesuai P3B: 10% × Rp780 juta = Rp78 juta. Total pajak Rp298 juta.",
+      ],
+      trap: "Jangan mengalikan tarif BPT langsung dengan PKP sebelum PPh Badan; kurangi dulu PPh Badan 22%.",
+      source: ["UU PPh Pasal 26 ayat (4)", "https://peraturan.bpk.go.id/Details/185162/uu-no-7-tahun-2021-"],
+    },
+    {
+      title: "Transfer Pricing: Resale Price Method (RPM) & Cost Plus Method (CPM)",
+      concept:
+        "PMK 172/2023 mewajibkan transaksi afiliasi memenuhi Prinsip Kewajaran dan Kelaziman Usaha (PKKU). RPM menguji harga beli distributor afiliasi dari harga jual independen, sedangkan CPM menguji harga jual pabrikan afiliasi dari HPP.",
+      formula: [
+        "RPM: Harga beli wajar = Harga jual independen × (1 − Margin laba kotor wajar)",
+        "CPM: Harga jual wajar = HPP × (1 + Mark-up laba kotor wajar)",
+      ],
+      scenario:
+        "Distributor afiliasi membeli dari induk Rp850 juta dan menjual ke pihak independen Rp1.000 juta; margin laba kotor wajar pembanding 25%.",
+      steps: [
+        "Harga beli wajar = Rp1.000 juta × (1 − 25%) = Rp750 juta.",
+        "Bandingkan dengan harga beli aktual Rp850 juta → terlalu tinggi Rp100 juta.",
+        "Koreksi fiskal positif sebesar Rp100 juta (ditambah potensi secondary adjustment bila tidak direpatriasi).",
+      ],
+      trap: "Pastikan tidak menukar basis margin (harga jual untuk RPM vs HPP untuk CPM).",
+      source: ["PMK 172/2023 · Transfer Pricing", "https://jdih.kemenkeu.go.id/dok/pmk-172-tahun-2023/summary"],
+    },
+  ],
 };
 
 export function getUkpStudy(level: UkpLevel, topic: UkpTopic) {
-  return guides[topic].filter((guide) => !guide.level || guide.level === level);
+  return (guides[topic] ?? []).filter((guide) =>
+    level === "c" ? !guide.level || guide.level === "b" || guide.level === "c" : !guide.level || guide.level === level,
+  );
 }

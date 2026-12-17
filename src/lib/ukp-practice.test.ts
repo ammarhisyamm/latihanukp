@@ -11,6 +11,7 @@ import {
   loadUnderstood,
   setUnderstood,
   ukpBExamWeights,
+  ukpCExamWeights,
   withShuffledOptions,
   type PracticeItem,
 } from "./ukp-practice";
@@ -98,5 +99,18 @@ describe("latihan UKP", () => {
       ]),
     );
     expect(counts).toEqual(ukpBExamWeights);
+  });
+
+  it("menyusun simulasi 100 soal Tingkat C sesuai bobot proporsional 9 mata uji", () => {
+    const set = pickWeightedQuestions(levelPool("c"), 100, ukpCExamWeights);
+    expect(set).toHaveLength(100);
+    expect(new Set(set.map((item) => item.id)).size).toBe(100);
+    const counts = Object.fromEntries(
+      Object.keys(ukpCExamWeights).map((slug) => [
+        slug,
+        set.filter((item) => item.topicSlug === slug).length,
+      ]),
+    );
+    expect(counts).toEqual(ukpCExamWeights);
   });
 });

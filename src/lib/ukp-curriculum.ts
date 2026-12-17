@@ -560,9 +560,11 @@ export const ukpCurriculum = {
       ["8 dan 9", "SPT Masa PPN dan Fasilitas", 46, "Pasal 16B UU PPN; PP 49/2022; PMK 81/2024."],
     ],
   },
+  c: {},
 } satisfies Record<UkpLevel, Partial<Record<UkpTopic, BookletItem[]>>>;
 
 export function getBookletItems(level: UkpLevel, topic: UkpTopic): BookletItem[] {
-  const curriculum: Partial<Record<UkpTopic, BookletItem[]>> = ukpCurriculum[level];
+  const effective: "a" | "b" = level === "a" ? "a" : "b";
+  const curriculum: Partial<Record<UkpTopic, BookletItem[]>> = ukpCurriculum[effective];
   return curriculum[topic] ?? [];
 }

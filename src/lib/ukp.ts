@@ -4,7 +4,7 @@ import type { Flashcard, SummarySection } from "./content";
 import { getBookletItems } from "./ukp-curriculum";
 import { getUkpStudy } from "./ukp-study";
 
-export type UkpLevel = "a" | "b";
+export type UkpLevel = "a" | "b" | "c";
 export type QuestionKind = "konsep" | "hitung" | "kasus";
 
 export type Question = {
@@ -80,7 +80,14 @@ export const ukpTopics = {
     title: "PPh Badan",
     short: "PPh Badan",
     description: "Biaya fiskal, penyusutan, Pasal 31E, kredit pajak, dan PPh 25/29.",
-    pages: { b: "22–30" },
+    pages: { b: "22–30", c: "22–30" },
+  },
+  "pajak-internasional": {
+    title: "Pajak Internasional",
+    short: "Internasional",
+    description:
+      "P3B (Tax Treaty), BUT & Branch Profit Tax, Transfer Pricing (TP Doc), CFC Rules, MAP/APA, dan Pajak Minimum Global.",
+    pages: { c: "Silabus C" },
   },
 } satisfies Record<string, TopicMeta>;
 
@@ -98,10 +105,21 @@ export const ukpLevels = {
     "pph-potong-pungut",
     "ppn",
   ],
+  c: [
+    "pajak-internasional",
+    "pph-badan",
+    "akuntansi-perpajakan",
+    "pph-potong-pungut",
+    "kup",
+    "ppn",
+    "pph-orang-pribadi",
+    "pbb-p5l",
+    "bea-meterai",
+  ],
 } satisfies Record<UkpLevel, UkpTopic[]>;
 
 export function isUkpLevel(value: string): value is UkpLevel {
-  return value === "a" || value === "b";
+  return value === "a" || value === "b" || value === "c";
 }
 
 export function findUkpTopic(level: UkpLevel, slug: string): UkpTopic | undefined {
@@ -131,11 +149,14 @@ export function getUkpTopic(level: UkpLevel, slug: string): UkpTopicData | undef
   const content = topicContent[key];
   const items = getBookletItems(level, key);
   const pageOf = (number?: string) => items.find(([n]) => n === number)?.[2];
+  const matchesLevel = (levels: readonly UkpLevel[]) =>
+    level === "c" ? levels.includes("c") || levels.includes("b") : levels.includes(level);
+  const bookletKey: "a" | "b" = level === "a" ? "a" : "b";
   const summary = content.summary
-    .filter((section) => section.levels.includes(level))
+    .filter((section) => matchesLevel(section.levels))
     .map((section) => ({
       ...section,
-      bookletPage: pageOf(section.bookletItem?.[level]),
+      bookletPage: pageOf(section.bookletItem?.[bookletKey]),
     }));
   const sections = new Map(summary.map((section) => [section.id, section]));
   const data: UkpTopicData = {
@@ -143,10 +164,10 @@ export function getUkpTopic(level: UkpLevel, slug: string): UkpTopicData | undef
     title: meta.title,
     short: meta.short,
     description: meta.description,
-    pages: meta.pages[level]!,
+    pages: meta.pages[level] ?? meta.pages.b ?? "",
     summary,
     questions: content.questions
-      .filter((item) => item.levels.includes(level))
+      .filter((item) => matchesLevel(item.levels))
       .map((item): Question => {
         const section = sections.get(item.section);
         return {
@@ -157,14 +178,14 @@ export function getUkpTopic(level: UkpLevel, slug: string): UkpTopicData | undef
           explanation: item.explanation,
           kind: item.kind,
           section: item.section,
-          bookletItem: section?.bookletItem?.[level],
+          bookletItem: section?.bookletItem?.[bookletKey],
           bookletPage: section?.bookletPage,
           source: item.source,
           legal: item.legal,
         };
       })
       .concat(
-        level === "b"
+        level === "b" || level === "c"
           ? [
               ...getOrtaxAdvancedQuestions(key).map((item) => ({
                 ...item,
@@ -173,7 +194,7 @@ export function getUkpTopic(level: UkpLevel, slug: string): UkpTopicData | undef
             ]
           : [],
       ),
-    flashcards: content.flashcards.filter((card) => card.levels.includes(level)),
+    flashcards: content.flashcards.filter((card) => matchesLevel(card.levels)),
     guides: getUkpStudy(level, key),
   };
   cache.set(`${level}/${key}`, data);
